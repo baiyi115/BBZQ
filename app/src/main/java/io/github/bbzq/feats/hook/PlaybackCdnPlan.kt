@@ -1,5 +1,7 @@
 package io.github.bbzq.feats.hook
 
+import io.github.bbzq.feats.hook.network.CustomCdnProcessor
+
 /** 只规划直连地址，不发探测请求，不接管播放器的 HTTP、缓存或重试。 */
 internal object PlaybackCdnPlan {
     data class Plan(val base: String, val backups: List<String>)

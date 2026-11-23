@@ -139,6 +139,13 @@ fun safeCoerceResult(executable: Executable, value: Any?): Any? {
     return value
 }
 
+internal enum class HookStage {
+    BEFORE,
+    AFTER,
+    REPLACE,
+    INTERCEPT,
+}
+
 fun RoamingEnv.hookBefore(executable: Executable, hooker: Hooker): Boolean =
     runCatching {
         hookRegistrations.install(executable, "hookBefore", hooker, hookRegistrationSite()) {
@@ -172,7 +179,7 @@ fun RoamingEnv.hookBefore(executable: Executable, hooker: Hooker): Boolean =
         false
     }
 
-fun RoamingEnv.hookAfter(executable: Executable, hooker: Hooker) {
+fun RoamingEnv.hookAfter(executable: Executable, hooker: Hooker): Boolean =
     runCatching {
         hookRegistrations.install(executable, "hookAfter", hooker, hookRegistrationSite()) {
             executable.isAccessible = true
@@ -196,12 +203,12 @@ fun RoamingEnv.hookAfter(executable: Executable, hooker: Hooker) {
                     coercer(param.result)
                 }
         }
-    }.onFailure { throwable ->
+    }.getOrElse { throwable ->
         log("Failed to register hookAfter at ${executable.declaringClass.name}.${executable.name}", throwable)
+        false
     }
-}
 
-fun RoamingEnv.replace(executable: Executable, replacer: Replacer) {
+fun RoamingEnv.replace(executable: Executable, replacer: Replacer): Boolean =
     runCatching {
         hookRegistrations.install(executable, "replace", replacer, hookRegistrationSite()) {
             executable.isAccessible = true
@@ -224,12 +231,12 @@ fun RoamingEnv.replace(executable: Executable, replacer: Replacer) {
                     coercer(computed)
                 }
         }
-    }.onFailure { throwable ->
+    }.getOrElse { throwable ->
         log("Failed to register replace at ${executable.declaringClass.name}.${executable.name}", throwable)
+        false
     }
-}
 
-fun RoamingEnv.intercept(executable: Executable, block: (XposedInterface.Chain) -> Any?) {
+fun RoamingEnv.intercept(executable: Executable, block: (XposedInterface.Chain) -> Any?): Boolean =
     runCatching {
         hookRegistrations.install(executable, "intercept", block, hookRegistrationSite()) {
             executable.isAccessible = true
@@ -246,10 +253,10 @@ fun RoamingEnv.intercept(executable: Executable, block: (XposedInterface.Chain) 
                     coercer(res)
                 }
         }
-    }.onFailure { throwable ->
+    }.getOrElse { throwable ->
         log("Failed to register intercept at ${executable.declaringClass.name}.${executable.name}", throwable)
+        false
     }
-}
 
 fun RoamingEnv.hookBeforeMethod(
     type: Class<*>,
@@ -258,8 +265,7 @@ fun RoamingEnv.hookBeforeMethod(
     hooker: Hooker,
 ): Int {
     val method = type.findMethodOrNull(methodName, *parameterTypes) ?: return 0
-    hookBefore(method, hooker)
-    return 1
+    return if (hookBefore(method, hooker)) 1 else 0
 }
 
 fun RoamingEnv.hookAfterMethod(
@@ -269,8 +275,7 @@ fun RoamingEnv.hookAfterMethod(
     hooker: Hooker,
 ): Int {
     val method = type.findMethodOrNull(methodName, *parameterTypes) ?: return 0
-    hookAfter(method, hooker)
-    return 1
+    return if (hookAfter(method, hooker)) 1 else 0
 }
 
 fun RoamingEnv.replaceMethod(
@@ -280,8 +285,7 @@ fun RoamingEnv.replaceMethod(
     replacer: Replacer,
 ): Int {
     val method = type.findMethodOrNull(methodName, *parameterTypes) ?: return 0
-    replace(method, replacer)
-    return 1
+    return if (replace(method, replacer)) 1 else 0
 }
 
 fun RoamingEnv.hookBeforeAllMethods(type: Class<*>, methodName: String?, hooker: Hooker): Int {
@@ -291,8 +295,7 @@ fun RoamingEnv.hookBeforeAllMethods(type: Class<*>, methodName: String?, hooker:
             .distinctBy(Method::toGenericString)
             .toList()
     }.getOrElse { emptyList() }
-    methods.forEach { hookBefore(it, hooker) }
-    return methods.size
+    return methods.count { hookBefore(it, hooker) }
 }
 
 fun RoamingEnv.hookAfterAllMethods(type: Class<*>, methodName: String?, hooker: Hooker): Int {
@@ -302,24 +305,21 @@ fun RoamingEnv.hookAfterAllMethods(type: Class<*>, methodName: String?, hooker: 
             .distinctBy(Method::toGenericString)
             .toList()
     }.getOrElse { emptyList() }
-    methods.forEach { hookAfter(it, hooker) }
-    return methods.size
+    return methods.count { hookAfter(it, hooker) }
 }
 
 fun RoamingEnv.hookBeforeAllConstructors(type: Class<*>, hooker: Hooker): Int {
     val constructors = runCatching {
         type.declaredConstructors.onEach { it.isAccessible = true }
     }.getOrElse { emptyArray() }
-    constructors.forEach { hookBefore(it, hooker) }
-    return constructors.size
+    return constructors.count { hookBefore(it, hooker) }
 }
 
 fun RoamingEnv.hookAfterAllConstructors(type: Class<*>, hooker: Hooker): Int {
     val constructors = runCatching {
         type.declaredConstructors.onEach { it.isAccessible = true }
     }.getOrElse { emptyArray() }
-    constructors.forEach { hookAfter(it, hooker) }
-    return constructors.size
+    return constructors.count { hookAfter(it, hooker) }
 }
 
 fun RoamingEnv.hookBeforeConstructor(
@@ -330,8 +330,7 @@ fun RoamingEnv.hookBeforeConstructor(
     val constructor = runCatching {
         type.getDeclaredConstructor(*parameterTypes).apply { isAccessible = true }
     }.getOrNull() ?: return 0
-    hookBefore(constructor, hooker)
-    return 1
+    return if (hookBefore(constructor, hooker)) 1 else 0
 }
 
 private fun Class<*>.findMethodOrNull(name: String, vararg parameterTypes: Class<*>): Method? {
@@ -341,8 +340,6 @@ private fun Class<*>.findMethodOrNull(name: String, vararg parameterTypes: Class
         it.name == name && it.parameterTypes.contentEquals(parameterTypes)
     }
 }
-
-
 /** 安装期记录调用位置，避免 R8 合并 lambda 类后误把两个独立拦截器当成一个。 */
 private fun hookRegistrationSite(): StackTraceElement =
     Throwable().stackTrace.let { trace ->

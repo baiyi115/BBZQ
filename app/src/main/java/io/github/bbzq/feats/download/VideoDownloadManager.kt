@@ -4,19 +4,20 @@ import android.app.Activity
 import android.os.Handler
 import android.os.Looper
 import io.github.bbzq.ModuleSettings
-import io.github.bbzq.ModuleSettingsBridge
+import io.github.bbzq.prefs.ModuleSettingsBridge
 import io.github.bbzq.feats.HttpRange
-import io.github.bbzq.feats.hook.CustomCdnProcessor
-import io.github.bbzq.feats.hook.NetworkTypeDetector
+import io.github.bbzq.feats.hook.network.CustomCdnProcessor
+import io.github.bbzq.feats.hook.network.NetworkTypeDetector
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.RandomAccessFile
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONObject
-import java.io.File
-import java.io.IOException
-import java.io.RandomAccessFile
 
 object VideoDownloadManager {
     private val client = OkHttpClient()
@@ -57,7 +58,7 @@ object VideoDownloadManager {
 
             override fun onResponse(call: Call, response: Response) {
                 response.use {
-                    val rawBody = response.body?.string().orEmpty()
+                    val rawBody = response.body.string()
                     try {
                         if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                         val viewJson = JSONObject(rawBody)
@@ -102,7 +103,7 @@ object VideoDownloadManager {
 
             override fun onResponse(call: Call, response: Response) {
                 response.use {
-                    val rawBody = response.body?.string().orEmpty()
+                    val rawBody = response.body.string()
                     try {
                         if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                         val playurlJson = JSONObject(rawBody)
@@ -244,8 +245,8 @@ object VideoDownloadManager {
                 videoThread.join()
                 audioThread.join()
 
-                if (videoError != null) throw videoError!!
-                if (audioError != null) throw audioError!!
+                videoError?.let { throw it }
+                audioError?.let { throw it }
 
                 postProgress(activity, onProgress, "正在合并 MP4 音视频轨道...", 95)
                 val success = if (audioFile.exists() && audioFile.length() > 0) {
@@ -458,7 +459,6 @@ object VideoDownloadManager {
                 throw IOException("HTTP 416 during download")
             }
             if (!response.isSuccessful) throw IOException("HTTP ${response.code} during download")
-
             val body = response.body ?: throw IOException("Empty response body")
             val resuming = resumeFrom > 0L && response.code == 206
             val offset = if (resuming) resumeFrom else 0L

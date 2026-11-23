@@ -1,7 +1,7 @@
 package io.github.bbzq.feats.download
 
 import io.github.bbzq.feats.hook.CdnAddressPolicy
-import io.github.bbzq.feats.hook.CustomCdnProcessor
+import io.github.bbzq.feats.hook.network.CustomCdnProcessor
 
 /**
  * 下载源的规划：把 playurl 给出的一个地址，按用户配置的 CDN 展开成一串候选。

@@ -12,6 +12,7 @@ object ModuleSettings {
     const val KEY_SKIP_REWARD_AD_ENABLED = "skip_reward_ad"
     const val KEY_BLOCK_TEENAGERS_MODE_DIALOG_ENABLED = "block_teenagers_mode_dialog"
     const val KEY_BLOCK_UPDATE_ENABLED = "block_update_enabled"
+    const val KEY_RISK_CONTROL_SPOOF_ENABLED = "risk_control_spoof_enabled"
     const val KEY_BLOCK_P2P_ENABLED = "block_p2p_enabled"
     const val KEY_SKIP_SPLASH_AD_ENABLED = "skip_splash_ad_enabled"
     const val KEY_SPLASH_AUTO_NIGHT_ENABLED = "splash_auto_night_enabled"
@@ -34,12 +35,15 @@ object ModuleSettings {
     const val KEY_HALF_SCREEN_QUALITY = "half_screen_quality"
     const val KEY_FULL_SCREEN_QUALITY = "full_screen_quality"
     const val KEY_VIDEO_DOWNLOAD_ENABLED = "video_download_enabled"
+    const val KEY_AI_VIDEO_SUMMARY_ENABLED = "ai_video_summary_enabled"
     const val KEY_AUTO_LIKE_VIDEO_DETAIL_ENABLED = "auto_like_video_detail_enabled"
     const val KEY_SHARE_REDIRECT_TO_OVERFLOW_ENABLED = "playback_share_redirect_to_overflow_enabled"
     const val KEY_PLAYER_TRANSPARENT_STATUS_BAR_ENABLED = "player_transparent_status_bar_enabled"
     const val KEY_HIDE_PLAYER_PORTRAIT_CONTROL_ENABLED = "hide_player_portrait_control_enabled"
     const val KEY_PLAYER_TRIPLE_SPEED_ENABLED = "player_triple_speed_enabled"
     const val KEY_DISABLE_BACKGROUND_PLAY_ENABLED = "disable_background_play_enabled"
+    const val KEY_ALLOW_MINI_PLAY_ENABLED = "allow_mini_play_enabled"
+    const val KEY_PLAY_ARC_CONF_ENABLED = "play_arc_conf_enabled"
     const val KEY_SPLIT_SCREEN_FULLSCREEN_ENABLED = "split_screen_fullscreen_enabled"
     const val KEY_PLAYER_LONG_PRESS_SPEED_LOCK_ENABLED = "player_long_press_speed_lock_enabled"
     const val KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED = "player_custom_long_press_speed_enabled"
@@ -89,6 +93,9 @@ object ModuleSettings {
     const val KEY_DYNAMIC_PREFERRED_VIDEO_TAB_ENABLED = "dynamic_preferred_video_tab_enabled"
     const val KEY_DYNAMIC_REMOVE_CITY_TAB_ENABLED = "dynamic_remove_city_tab_enabled"
     const val KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED = "dynamic_remove_school_tab_enabled"
+    const val KEY_DYNAMIC_KEYWORD_FILTER_ENABLED = "dynamic_keyword_filter_enabled"
+    const val KEY_DYNAMIC_KEYWORDS = "dynamic_keywords"
+    const val MAX_DYNAMIC_KEYWORDS = 64
     const val KEY_CUSTOM_HOME_RECOMMEND_FILTER_ENABLED = "custom_home_recommend_filter_enabled"
     const val KEY_HIDDEN_HOME_RECOMMEND_ITEMS = "hidden_home_recommend_items"
     const val KEY_CUSTOM_HOME_RECOMMEND_TAB_FILTER_ENABLED = "custom_home_recommend_tab_filter_enabled"
@@ -136,6 +143,7 @@ object ModuleSettings {
     const val KEY_CUSTOM_SKIN_JSON = "custom_skin_json"
     const val KEY_CUSTOM_FONT_SCALE_ENABLED = "custom_font_scale_enabled"
     const val KEY_CUSTOM_FONT_SCALE_PERCENT = "custom_font_scale_percent"
+    const val KEY_DIALOG_BLUR_BACKGROUND_ENABLED = "dialog_blur_background_enabled"
     const val DEFAULT_CUSTOM_FONT_SCALE_PERCENT = 100
     const val MIN_CUSTOM_FONT_SCALE_PERCENT = 70
     const val MAX_CUSTOM_FONT_SCALE_PERCENT = 150
@@ -165,6 +173,7 @@ object ModuleSettings {
     const val KEY_RESOLVER_CDN_SEA = "resolver_cdn_sea"
     const val KEY_RESOLVER_CDN_CN = "resolver_cdn_cn"
     const val KEY_SEA_UNLOCK_RELAX_PLAY_LIMITS = "sea_unlock_relax_play_limits"
+    const val KEY_RESOLVER_CDN_AUTO = "resolver_cdn_auto"
     const val KEY_FULL_NUMBER_FORMAT_ENABLED = "full_number_format_enabled"
     const val KEY_SPACE_FIX_ENABLED = "space_fix_enabled"
     const val KEY_UNLOCK_COMMENT_GIF_ENABLED = "unlock_comment_gif_enabled"
@@ -190,6 +199,7 @@ object ModuleSettings {
     const val DEFAULT_COMMENT_MIN_LEVEL = 3
     const val KEY_MINE_REMOVE_VIP = "mine_remove_vip"
     const val KEY_MINE_KEEP_VIP_SPACE = "mine_keep_vip_space"
+    const val KEY_AUTO_CLAIM_VIP_EXP_ENABLED = "auto_claim_vip_exp_enabled"
     const val KEY_CUSTOM_MINE_COMPONENT_HIDE_ENABLED = "custom_mine_component_hide_enabled"
     const val KEY_HIDDEN_MINE_COMPONENTS = "hidden_mine_components"
     const val KEY_KNOWN_MINE_COMPONENTS = "known_mine_components"
@@ -304,6 +314,7 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_SKIP_REWARD_AD_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SKIP_REWARD_AD_ENABLED, false) },
         ExportableConfigSpec(KEY_BLOCK_TEENAGERS_MODE_DIALOG_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_BLOCK_TEENAGERS_MODE_DIALOG_ENABLED, false) },
         ExportableConfigSpec(KEY_BLOCK_UPDATE_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_BLOCK_UPDATE_ENABLED, false) },
+        ExportableConfigSpec(KEY_RISK_CONTROL_SPOOF_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_RISK_CONTROL_SPOOF_ENABLED, false) },
         ExportableConfigSpec(KEY_BLOCK_P2P_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_BLOCK_P2P_ENABLED, false) },
         ExportableConfigSpec(KEY_SKIP_SPLASH_AD_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SKIP_SPLASH_AD_ENABLED, true) },
         ExportableConfigSpec(KEY_SPLASH_AUTO_NIGHT_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SPLASH_AUTO_NIGHT_ENABLED, false) },
@@ -347,11 +358,20 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_VIDEO_DOWNLOAD_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_VIDEO_DOWNLOAD_ENABLED, false)
         },
+        ExportableConfigSpec(KEY_AI_VIDEO_SUMMARY_ENABLED, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_AI_VIDEO_SUMMARY_ENABLED, false)
+        },
         ExportableConfigSpec(KEY_SPLIT_SCREEN_FULLSCREEN_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_SPLIT_SCREEN_FULLSCREEN_ENABLED, false)
         },
         ExportableConfigSpec(KEY_DISABLE_BACKGROUND_PLAY_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_DISABLE_BACKGROUND_PLAY_ENABLED, false)
+        },
+        ExportableConfigSpec(KEY_ALLOW_MINI_PLAY_ENABLED, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_ALLOW_MINI_PLAY_ENABLED, false)
+        },
+        ExportableConfigSpec(KEY_PLAY_ARC_CONF_ENABLED, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_PLAY_ARC_CONF_ENABLED, false)
         },
         ExportableConfigSpec(KEY_PLAYER_TRIPLE_SPEED_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_PLAYER_TRIPLE_SPEED_ENABLED, false)
@@ -383,6 +403,9 @@ object ModuleSettings {
         },
         ExportableConfigSpec(KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED, false)
+        },
+        ExportableConfigSpec(KEY_DYNAMIC_KEYWORD_FILTER_ENABLED, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_DYNAMIC_KEYWORD_FILTER_ENABLED, false)
         },
         ExportableConfigSpec(KEY_CUSTOM_HOME_RECOMMEND_FILTER_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_HOME_RECOMMEND_FILTER_ENABLED, false) },
         ExportableConfigSpec(KEY_CUSTOM_HOME_RECOMMEND_TAB_FILTER_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_HOME_RECOMMEND_TAB_FILTER_ENABLED, false) },
@@ -417,6 +440,7 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_CUSTOM_THEME_MONET, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_THEME_MONET, false) },
         ExportableConfigSpec(KEY_CUSTOM_SKIN_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_SKIN_ENABLED, false) },
         ExportableConfigSpec(KEY_CUSTOM_FONT_SCALE_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_FONT_SCALE_ENABLED, false) },
+        ExportableConfigSpec(KEY_DIALOG_BLUR_BACKGROUND_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_DIALOG_BLUR_BACKGROUND_ENABLED, true) },
         ExportableConfigSpec(KEY_BLOCK_ACTIVITY_META_STICKER_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_BLOCK_ACTIVITY_META_STICKER_ENABLED, false) },
         ExportableConfigSpec(KEY_HIDE_HOME_TOP_BAR_PROMOTION_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_HIDE_HOME_TOP_BAR_PROMOTION_ENABLED, false) },
         ExportableConfigSpec(KEY_HIDE_HOME_SEARCH_DEFAULT_WORD_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_HIDE_HOME_SEARCH_DEFAULT_WORD_ENABLED, false) },
@@ -429,6 +453,7 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_SEA_UNLOCK_DETAIL_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SEA_UNLOCK_DETAIL_ENABLED, true) },
         ExportableConfigSpec(KEY_SEA_UNLOCK_SUBTITLE_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SEA_UNLOCK_SUBTITLE_ENABLED, true) },
         ExportableConfigSpec(KEY_SEA_UNLOCK_RELAX_PLAY_LIMITS, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SEA_UNLOCK_RELAX_PLAY_LIMITS, true) },
+        ExportableConfigSpec(KEY_RESOLVER_CDN_AUTO, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_RESOLVER_CDN_AUTO, false) },
         ExportableConfigSpec(KEY_SEA_RESOLVER_SEND_ACCESS_KEY, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SEA_RESOLVER_SEND_ACCESS_KEY, false) },
         ExportableConfigSpec(KEY_FULL_NUMBER_FORMAT_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_FULL_NUMBER_FORMAT_ENABLED, false) },
         ExportableConfigSpec(KEY_SPACE_FIX_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SPACE_FIX_ENABLED, true) },
@@ -448,6 +473,7 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_COMMENT_MIN_LEVEL_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_MIN_LEVEL_ENABLED, false) },
         ExportableConfigSpec(KEY_MINE_REMOVE_VIP, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_MINE_REMOVE_VIP, false) },
         ExportableConfigSpec(KEY_MINE_KEEP_VIP_SPACE, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_MINE_KEEP_VIP_SPACE, false) },
+        ExportableConfigSpec(KEY_AUTO_CLAIM_VIP_EXP_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_AUTO_CLAIM_VIP_EXP_ENABLED, false) },
         ExportableConfigSpec(KEY_CUSTOM_MINE_COMPONENT_HIDE_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_CUSTOM_MINE_COMPONENT_HIDE_ENABLED, false)
         },
@@ -455,6 +481,7 @@ object ModuleSettings {
 
     val exportableManualSpecs = buildList<ExportableConfigSpec> {
         add(ExportableConfigSpec(KEY_HOME_RECOMMEND_TITLE_KEYWORDS, ExportableValueType.STRING) { it.getString(KEY_HOME_RECOMMEND_TITLE_KEYWORDS, "").orEmpty() })
+        add(ExportableConfigSpec(KEY_DYNAMIC_KEYWORDS, ExportableValueType.STRING) { it.getString(KEY_DYNAMIC_KEYWORDS, "").orEmpty() })
         add(ExportableConfigSpec(KEY_COMMENT_KEYWORDS, ExportableValueType.STRING) { it.getString(KEY_COMMENT_KEYWORDS, "").orEmpty() })
         add(ExportableConfigSpec(KEY_COMMENT_MIN_LEVEL, ExportableValueType.INT) { getCommentMinLevel(it) })
         add(ExportableConfigSpec(KEY_CUSTOM_DOWNLOAD_CONCURRENCY, ExportableValueType.INT) { prefs ->
@@ -553,6 +580,9 @@ object ModuleSettings {
     fun isBlockUpdateEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_BLOCK_UPDATE_ENABLED, false)
 
+    fun isRiskControlSpoofEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_RISK_CONTROL_SPOOF_ENABLED, false)
+
     fun isUnlockVideoFeaturesEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_UNLOCK_VIDEO_FEATURES_ENABLED, false)
 
@@ -610,6 +640,9 @@ object ModuleSettings {
     fun isVideoDownloadEnabled(prefs: SharedPreferences): Boolean =
         isTryFreeQualitySettingsVisible(prefs) && prefs.getBoolean(KEY_VIDEO_DOWNLOAD_ENABLED, false)
 
+    fun isAiVideoSummaryEnabled(prefs: SharedPreferences): Boolean =
+        isVideoDownloadEnabled(prefs) && prefs.getBoolean(KEY_AI_VIDEO_SUMMARY_ENABLED, false)
+
     fun isPlayerTransparentStatusBarEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_PLAYER_TRANSPARENT_STATUS_BAR_ENABLED, false)
 
@@ -621,6 +654,12 @@ object ModuleSettings {
 
     fun isDisableBackgroundPlayEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_DISABLE_BACKGROUND_PLAY_ENABLED, false)
+
+    fun isAllowMiniPlayEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_ALLOW_MINI_PLAY_ENABLED, false)
+
+    fun isPlayArcConfEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_PLAY_ARC_CONF_ENABLED, false)
 
     fun isPlayerTripleSpeedEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_PLAYER_TRIPLE_SPEED_ENABLED, false)
@@ -865,6 +904,24 @@ object ModuleSettings {
     fun isDynamicRemoveSchoolTabEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED, false)
 
+    fun isDynamicKeywordFilterEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_DYNAMIC_KEYWORD_FILTER_ENABLED, false)
+
+    fun getDynamicKeywordsText(prefs: SharedPreferences): String =
+        prefs.getString(KEY_DYNAMIC_KEYWORDS, "").orEmpty()
+
+    fun parseDynamicKeywords(raw: String): List<String> =
+        raw.split('\n', '\r', ',', '，', ';', '；')
+            .asSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .take(MAX_DYNAMIC_KEYWORDS)
+            .toList()
+
+    fun getDynamicKeywords(prefs: SharedPreferences): List<String> =
+        parseDynamicKeywords(getDynamicKeywordsText(prefs))
+
     fun isCustomHomeRecommendFilterEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_CUSTOM_HOME_RECOMMEND_FILTER_ENABLED, false) ||
             legacyHomeRecommendFilterItems(prefs).isNotEmpty()
@@ -1108,6 +1165,9 @@ object ModuleSettings {
     fun getCustomFontScaleFloat(prefs: SharedPreferences): Float =
         getCustomFontScalePercent(prefs) / 100f
 
+    fun isDialogBlurBackgroundEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_DIALOG_BLUR_BACKGROUND_ENABLED, true)
+
     fun isBlockActivityMetaStickerEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_BLOCK_ACTIVITY_META_STICKER_ENABLED, false)
 
@@ -1213,6 +1273,10 @@ object ModuleSettings {
     fun getResolverCdnHost(prefs: SharedPreferences, region: ResolverRegion): String? =
         normalizeCdnHost(prefs.getString(region.cdnKey, null))
 
+    /** Off by default: probing downloads a few hundred KB from several CDN lines. */
+    fun isResolverCdnAutoEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_RESOLVER_CDN_AUTO, false)
+
     /** Clears the substituted reply's ability switches (mini window, background play, cast...). */
     fun isSeaRelaxPlayLimitsEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_SEA_UNLOCK_RELAX_PLAY_LIMITS, true)
@@ -1307,6 +1371,9 @@ object ModuleSettings {
 
     fun isMineKeepVipSpaceEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_MINE_KEEP_VIP_SPACE, false)
+
+    fun isAutoClaimVipExpEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_AUTO_CLAIM_VIP_EXP_ENABLED, false)
 
     private fun resolveSkipVideoAdMode(
         prefs: SharedPreferences,

@@ -1,5 +1,6 @@
 package io.github.bbzq.feats.hook
 
+import io.github.bbzq.feats.hook.network.CustomCdnProcessor
 import org.junit.Assert.*
 import org.junit.Test
 

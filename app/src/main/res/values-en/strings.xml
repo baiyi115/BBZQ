@@ -7,8 +7,8 @@
     <string name="intro_module_body">Current version: BBZQ %1$s</string>
     <string name="intro_desc_title">About the module</string>
     <string name="intro_desc_body">A lightweight Xposed module for the Bilibili client that provides segment skipping, feature enhancements and component cleanup.</string>
-    <string name="intro_launcher_title">About the launcher icon</string>
-    <string name="intro_launcher_body">The launcher icon only shows this introduction. Feature switches are in the in-app settings page.</string>
+    <string name="intro_launcher_title">Usage notes</string>
+    <string name="intro_launcher_body">All features are disabled by default. Please open Bilibili "Me → Settings → Advanced Settings" to configure BBZQ.</string>
     <string name="section_about">About</string>
     <string name="section_video_cdn">Video CDN</string>
     <string name="entry_title">Advanced settings</string>
@@ -39,6 +39,8 @@
     <string name="quality_first_use_hint">On first use, change the quality once manually in the player, then restart to apply.</string>
     <string name="video_download_title">Video download</string>
     <string name="video_download_summary">Adds a download entry to the video description, supports qualities up to 8K and merges them into MP4 automatically.</string>
+    <string name="ai_video_summary_title">AI video summary</string>
+    <string name="ai_video_summary_summary">Requires "Video download" (Video stats UI). Adds an AI Summary entry inside the Video Stats dialog to fetch summary and outline via the official API.</string>
     <string name="auto_like_video_detail_title">Auto-like on video page</string>
     <string name="auto_like_video_detail_summary">Likes the video automatically when you open its detail page.</string>
     <string name="fix_live_quality_url_title">Fix live quality URL</string>
@@ -217,6 +219,8 @@
     <string name="sea_unlock_section_cdn">Anime CDN</string>
     <string name="sea_cdn_info_title">CDN by region</string>
     <string name="sea_cdn_info_summary">Streams of unlocked anime can be slow on your network. Setting a CDN domain for a region replaces the domain of that region\'s main stream address. Leave empty to follow the regular video CDN settings.</string>
+    <string name="sea_cdn_auto_title">Auto-pick the fastest CDN line</string>
+    <string name="sea_cdn_auto_summary">When playing unlocked bangumi, measure the download speed of each CDN line (addresses issued by the server and interchangeable UPOS mirrors) and use the fastest. The first time probes before playback and may add about 2 seconds; afterwards picks from past results and re-probes in the background. Uses a little extra data. A manually set regional CDN takes precedence.</string>
     <string name="sea_cdn_title_format">%1$s anime CDN</string>
     <string name="sea_cdn_follow_summary">Follows the regular video CDN settings</string>
     <string name="sea_cdn_hint">e.g. cdn.example.com</string>
@@ -285,6 +289,10 @@
     <string name="split_screen_fullscreen_summary">Removes the \"Full screen is not supported\" restriction when you tap the full-screen button in split-screen mode.</string>
     <string name="disable_background_play_title">Force-disable background audio</string>
     <string name="disable_background_play_summary">No matter what cloud sync or other entries say, audio no longer keeps playing after the screen locks or the app goes to the background.</string>
+    <string name="allow_mini_play_title">Force-allow mini player</string>
+    <string name="allow_mini_play_summary">Bypasses per-video or copyright restrictions on mini-window (PiP) playback.</string>
+    <string name="play_arc_conf_title">Unlock player feature permissions</string>
+    <string name="play_arc_conf_summary">Overrides PlayArcConf restrictions to unlock casting, background playback, mini-window, and audio-only mode.</string>
     <string name="playback_fix_media_session_card_summary">Fixes the cover turning into a blurred solid colour and the media card disappearing from the system media controls during background playback.</string>
     <string name="about_version_title">Version</string>
     <string name="about_update_title">Updates</string>
@@ -308,7 +316,6 @@
     <string name="about_accept_prerelease_title">Receive pre-release updates</string>
     <string name="about_accept_prerelease_summary">Includes pre-release versions when checking for updates.</string>
     <string name="check_update_dialog_confirm">Download</string>
-    <string name="hook_update_available_toast">BBZQ %1$s is available. Open the module settings to download it.</string>
     <string name="about_export_config_title">Export settings</string>
     <string name="about_export_config_summary">Packs feature switches and manual settings into a ZIP. No data or account content is included.</string>
     <string name="about_import_config_title">Import settings</string>
@@ -333,6 +340,7 @@
     <string name="symbol_cache_refresh_confirm">Clear and rescan</string>
     <string name="symbol_cache_refresh_running_toast">Rescanning</string>
     <string name="symbol_cache_refresh_submitted_toast">Waiting for restart</string>
+    <string name="symbol_cache_updated_restart_toast">BBZQ symbol cache updated. Restart Bilibili to apply fully.</string>
     <string name="symbol_cache_refresh_launch_host_failed_toast">Cannot open Bilibili. Open it manually and wait for the rescan to finish.</string>
     <string name="version_hidden_entry_toast">Hidden entry is now visible</string>
     <string name="settings_done">Done</string>
@@ -396,6 +404,9 @@
     <string name="mine_remove_vip_summary">Removes the member card from the Me page.</string>
     <string name="mine_keep_vip_space_title">Keep the member card\'s space</string>
     <string name="mine_keep_vip_space_summary">Keeps its space when the member entry is hidden so the page does not jump.</string>
+    <string name="auto_claim_vip_exp_title">Auto-claim VIP daily exp</string>
+    <string name="auto_claim_vip_exp_summary">Automatically claims daily Big Member experience once per day when Bilibili starts.</string>
+    <string name="auto_claim_vip_exp_toast">Claimed today\'s VIP experience</string>
     <string name="mine_component_hide_title">Hide Me page components</string>
     <string name="mine_component_hide_summary">After opening the Me page once, choose which service entries to hide.</string>
     <string name="mine_component_title">Me page components</string>
@@ -498,6 +509,8 @@
     <string name="custom_font_scale_summary">Adjust the page font scale in Bilibili; restart the app to take effect.</string>
     <string name="custom_font_scale_value_title">Font scale</string>
     <string name="custom_font_scale_value_summary">Current scale: %1$d%%</string>
+    <string name="dialog_blur_background_title">Dialog background blur</string>
+    <string name="dialog_blur_background_summary">Enables real-time Gaussian blur behind dialogs on Android 12+ devices that support cross-window blur.</string>
     <string name="custom_skin_config_imported">Skin config imported. It will apply after Bilibili restarts.</string>
     <string name="video_detail_relate_custom_filter_title">Filter recommendations below the video</string>
     <string name="video_detail_relate_custom_filter_summary">Hides cards in the feed below the video by type and title keyword.</string>
@@ -588,7 +601,7 @@
     <string name="category_comment_title">Comments</string>
     <string name="category_comment_summary">Keywords · User level · Polls · Follow button</string>
     <string name="category_dynamic_title">Dynamics</string>
-    <string name="category_dynamic_summary">Preferred video tab · City / campus tabs</string>
+    <string name="category_dynamic_summary">Preferred video tab · City / campus · Keywords</string>
     <string name="category_mine_title">Me page</string>
     <string name="category_mine_summary">Member entry · Hide components · Full numbers</string>
     <string name="section_search">Search</string>
@@ -609,4 +622,45 @@
     <string name="settings_language_zh_cn">Simplified Chinese</string>
     <string name="settings_language_zh_tw">Traditional Chinese</string>
     <string name="settings_language_en">English</string>
+
+    <!-- Dynamic keyword filter -->
+    <string name="dynamic_keyword_filter_title">Block dynamics by keyword</string>
+    <string name="dynamic_keyword_filter_summary">Hides dynamic posts matching your keywords across All, Video, and personal feeds (case-insensitive, matches text, reposts, titles, authors, and promo cards).</string>
+    <string name="dynamic_keyword_title">Dynamic blocked keywords</string>
+    <string name="dynamic_keyword_empty_summary">No keywords set. Tap to add keywords separated by new lines or commas.</string>
+    <string name="dynamic_keyword_summary">%1$d keywords active: %2$s</string>
+    <string name="dynamic_keyword_hint">One keyword per line, or separate with commas / semicolons</string>
+    <string name="dynamic_keyword_dialog_title">Edit dynamic blocked keywords</string>
+
+    <!-- Settings UX enhancements -->
+    <string name="settings_search_filter_all">All</string>
+    <string name="settings_search_filter_enabled">Enabled (%1$d)</string>
+    <string name="settings_search_enabled_empty">No matching enabled features</string>
+    <string name="settings_search_enabled_badge">ON</string>
+    <string name="home_status_enabled_chip">%1$d enabled</string>
+    <string name="home_status_symbol_ok">Symbols OK</string>
+    <string name="home_status_symbol_issue">Symbol issues</string>
+    <string name="home_status_symbol_pending">Pending scan</string>
+    <string name="home_category_enabled_count">%1$d</string>
+
+    <!-- Standalone launcher page (IntroActivity) -->
+    <string name="intro_hero_subtitle">Feature enhancements &amp; purification Xposed module for Bilibili</string>
+    <string name="intro_open_bilibili">Open Bilibili</string>
+    <string name="intro_open_bilibili_failed">Bilibili client is not installed</string>
+    <string name="intro_check_update">Check updates</string>
+    <string name="intro_open_settings">About &amp; launcher icon</string>
+    <string name="intro_open_settings_summary">Version info, hide launcher icon, and runtime environment</string>
+    <string name="intro_guide_hint">Full settings: open Bilibili → Me → Settings → Advanced settings, or long-press the top-left home avatar.</string>
+    <string name="intro_section_extras">Extra modules</string>
+    <string name="intro_section_links">About &amp; update channel</string>
+    <string name="intro_womic_title">WO Mic Unlock</string>
+    <string name="intro_womic_summary">Unlocks subscription &amp; volume boost, blocks ads, with compatible version info</string>
+    <string name="intro_readera_title">ReadEra Unlock</string>
+    <string name="intro_readera_summary">Removes background / screen-off TTS pause limits and paywall prompts</string>
+    <string name="intro_repo_summary">Official repository: HSSkyBoy/BBZQ (all future releases are published here)</string>
+    <string name="intro_repo_notice">Official releases and in-app update checks are now unified under HSSkyBoy/BBZQ.</string>
+
+    <!-- Risk control spoofing -->
+    <string name="risk_control_spoof_title">Spoof risk control telemetry</string>
+    <string name="risk_control_spoof_summary">Reports a clean device state for com.bilibili.gripper.riskcontrol.RiskCollect (all 36 root / Xposed / Frida / proxy / VPN / emulator checks and suspicious app scans) while preserving valid BUVID checksums.</string>
 </resources>
