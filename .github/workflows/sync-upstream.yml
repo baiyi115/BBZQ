@@ -1,8 +1,7 @@
 name: Sync Upstream
 
 on:
-  schedule:
-    - cron: '0 18 * * *'
+  # 仅手动触发：在 Actions 页面选择 Sync Upstream -> Run workflow
   workflow_dispatch:
 
 permissions:
