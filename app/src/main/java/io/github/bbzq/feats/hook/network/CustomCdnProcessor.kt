@@ -42,9 +42,21 @@ object CustomCdnProcessor {
         if (response == null) return
         val hosts = ModuleSettings.getActiveCdnHosts(prefs, isCellular)
         if (hosts.isEmpty()) return
+        val audioIndependent = ModuleSettings.isCdnAudioIndependent(prefs)
+        val nowSeconds = System.currentTimeMillis() / 1000L
         runCatching {
-            rewriteResponse(response, hosts, ModuleSettings.isCdnAudioIndependent(prefs))
+            rewriteResponse(response, hosts, audioIndependent, nowSeconds)
         }.onFailure { log("CustomCdnProcessor: response rewrite failed", it) }
+        // KMP 回應（9.20+ 的 KPlayViewUniteReply）串流類與 oneof 包裝類名稱被混淆，
+        // 上面依方法名的路徑走不進去：改為按欄位深度走訪，遇到帶 getBaseUrl 的節點就改寫。
+        runCatching {
+            rewriteDeep(
+                response, hosts, audioIndependent,
+                Collections.newSetFromMap(IdentityHashMap<Any, Boolean>()),
+                Collections.newSetFromMap(IdentityHashMap<Any, Boolean>()),
+                0, nowSeconds,
+            )
+        }.onFailure { log("CustomCdnProcessor: deep rewrite failed", it) }
     }
 
     /** 同一响应内按对象身份去重，避免别名 getter 或重复容器反复处理。 */
@@ -69,6 +81,44 @@ object CustomCdnProcessor {
         }
         visit(response, 0, false)
     }
+
+    private const val MAX_DEPTH = 8
+
+    /** KMP 9.20+：按欄位深度走訪，遇到帶 getBaseUrl 的 proto 節點就改寫。 */
+    private fun rewriteDeep(
+        node: Any,
+        hosts: List<String>,
+        audioIndependent: Boolean,
+        rewritten: MutableSet<Any>,
+        visited: MutableSet<Any>,
+        depth: Int,
+        nowSeconds: Long,
+    ) {
+        if (depth > MAX_DEPTH || !visited.add(node)) return
+        when (node) {
+            is Iterable<*> -> { node.forEach { child -> child?.let { rewriteDeep(it, hosts, audioIndependent, rewritten, visited, depth + 1, nowSeconds) } }; return }
+            is Map<*, *> -> { node.values.forEach { child -> child?.let { rewriteDeep(it, hosts, audioIndependent, rewritten, visited, depth + 1, nowSeconds) } }; return }
+        }
+        if (!node.javaClass.name.startsWith(PROTO_PACKAGE)) return
+        val a = access(node)
+        if (a.getters["getBaseUrl"]?.returnType == String::class.java) {
+            if (rewritten.add(node) && (audioIndependent.not() || !isAudioItem(node))) {
+                rewriteUrlItem(node, a, hosts, nowSeconds)
+            }
+            return
+        }
+        a.fields.forEach { field ->
+            if (field.type.isPrimitive || field.type == String::class.java) return@forEach
+            val child = runCatching { field.get(node) }.getOrNull() ?: return@forEach
+            rewriteDeep(child, hosts, audioIndependent, rewritten, visited, depth + 1, nowSeconds)
+        }
+    }
+
+    /** 音訊項（KDashItem）沒有寬高；音訊獨立時保留原 CDN。 */
+    private fun isAudioItem(node: Any): Boolean =
+        node.javaClass.methods.none { it.name == "getWidth" && it.parameterCount == 0 }
+
+    private const val PROTO_PACKAGE = "com.bapis."
 
     private fun rewriteUrlItem(item: Any, a: Accessors, hosts: List<String>, nowSeconds: Long) {
         val getter = when {

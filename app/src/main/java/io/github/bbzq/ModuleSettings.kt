@@ -48,7 +48,6 @@ object ModuleSettings {
     const val KEY_PLAYER_LONG_PRESS_SPEED_LOCK_ENABLED = "player_long_press_speed_lock_enabled"
     const val KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED = "player_custom_long_press_speed_enabled"
     const val KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_VALUE = "player_custom_long_press_speed_value"
-    const val KEY_FIX_LIVE_QUALITY_URL_ENABLED = "fix_live_quality_url_enabled"
     const val KEY_FAKE_WIFI_ENABLED = "fake_wifi_enabled"
     const val KEY_DISABLE_HALF_END_PAGE = "disable_half_end_page"
     const val KEY_DISABLE_ALL_END_PAGE = "disable_all_end_page"
@@ -93,6 +92,7 @@ object ModuleSettings {
     const val KEY_DYNAMIC_PREFERRED_VIDEO_TAB_ENABLED = "dynamic_preferred_video_tab_enabled"
     const val KEY_DYNAMIC_REMOVE_CITY_TAB_ENABLED = "dynamic_remove_city_tab_enabled"
     const val KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED = "dynamic_remove_school_tab_enabled"
+    const val KEY_DYNAMIC_FORCE_OLD_TAB_ENABLED = "dynamic_force_old_tab_enabled"
     const val KEY_DYNAMIC_KEYWORD_FILTER_ENABLED = "dynamic_keyword_filter_enabled"
     const val KEY_DYNAMIC_KEYWORDS = "dynamic_keywords"
     const val MAX_DYNAMIC_KEYWORDS = 64
@@ -176,7 +176,6 @@ object ModuleSettings {
     const val KEY_RESOLVER_CDN_AUTO = "resolver_cdn_auto"
     const val KEY_FULL_NUMBER_FORMAT_ENABLED = "full_number_format_enabled"
     const val KEY_SPACE_FIX_ENABLED = "space_fix_enabled"
-    const val KEY_UNLOCK_COMMENT_GIF_ENABLED = "unlock_comment_gif_enabled"
     const val KEY_LAST_ACCESS_KEY = "last_access_key"
     const val KEY_HOST_ACCOUNT_UID = "host_account_uid"
     const val KEY_HOST_ACCOUNT_NAME = "host_account_name"
@@ -190,6 +189,7 @@ object ModuleSettings {
     const val KEY_COMMENT_NO_EMPTY_PAGE = "vid_comment_no_empty_page"
     const val KEY_COMMENT_NO_QOE = "vid_comment_no_qoe"
     const val KEY_COMMENT_NO_OPERATION = "vid_comment_no_operation"
+    const val KEY_UNLOCK_COMMENT_GIF_ENABLED = "unlock_comment_gif_enabled"
     const val KEY_COMMENT_NO_HOTSPOT = "vid_comment_no_hotspot"
     const val KEY_COMMENT_KEYWORD_FILTER_ENABLED = "vid_comment_keyword_filter_enabled"
     const val KEY_COMMENT_KEYWORDS = "vid_comment_keywords"
@@ -203,6 +203,8 @@ object ModuleSettings {
     const val KEY_CUSTOM_MINE_COMPONENT_HIDE_ENABLED = "custom_mine_component_hide_enabled"
     const val KEY_HIDDEN_MINE_COMPONENTS = "hidden_mine_components"
     const val KEY_KNOWN_MINE_COMPONENTS = "known_mine_components"
+    const val KEY_MINE_COMPONENT_WHITELIST_MODE = "mine_component_whitelist_mode"
+    const val KEY_ALLOWED_MINE_COMPONENTS = "allowed_mine_components"
     const val MAX_HOME_RECOMMEND_TITLE_KEYWORDS = 64
 
     const val HOME_RECOMMEND_FILTER_AD = "ad"
@@ -225,8 +227,6 @@ object ModuleSettings {
         HOME_RECOMMEND_FILTER_LARGE_COVER,
     )
 
-    const val KEY_TARGET_APP_VERSION = "target_app_version"
-    const val CACHE_BILI_SETTINGS_ACTIVITY = "cache_settings_activity"
     const val KEY_RUNTIME_HOST_PACKAGE = "runtime_host_package"
     const val KEY_RUNTIME_HOST_VERSION_NAME = "runtime_host_version_name"
     const val KEY_RUNTIME_HOST_VERSION_CODE = "runtime_host_version_code"
@@ -379,7 +379,6 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED, false)
         },
-        ExportableConfigSpec(KEY_FIX_LIVE_QUALITY_URL_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_FIX_LIVE_QUALITY_URL_ENABLED, false) },
         ExportableConfigSpec(KEY_CUSTOM_CDN_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_CDN_ENABLED, false) },
         ExportableConfigSpec(KEY_CDN_WIFI_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_WIFI_ENABLED, false) },
         ExportableConfigSpec(KEY_CDN_CELLULAR_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_CELLULAR_ENABLED, false) },
@@ -403,6 +402,9 @@ object ModuleSettings {
         },
         ExportableConfigSpec(KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED, false)
+        },
+        ExportableConfigSpec(KEY_DYNAMIC_FORCE_OLD_TAB_ENABLED, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_DYNAMIC_FORCE_OLD_TAB_ENABLED, false)
         },
         ExportableConfigSpec(KEY_DYNAMIC_KEYWORD_FILTER_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_DYNAMIC_KEYWORD_FILTER_ENABLED, false)
@@ -457,7 +459,6 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_SEA_RESOLVER_SEND_ACCESS_KEY, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SEA_RESOLVER_SEND_ACCESS_KEY, false) },
         ExportableConfigSpec(KEY_FULL_NUMBER_FORMAT_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_FULL_NUMBER_FORMAT_ENABLED, false) },
         ExportableConfigSpec(KEY_SPACE_FIX_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_SPACE_FIX_ENABLED, true) },
-        ExportableConfigSpec(KEY_UNLOCK_COMMENT_GIF_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_UNLOCK_COMMENT_GIF_ENABLED, false) },
         ExportableConfigSpec(KEY_HIDE_DESKTOP_ICON, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_HIDE_DESKTOP_ICON, false) },
         ExportableConfigSpec(KEY_ACCEPT_PRERELEASE_UPDATE, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_ACCEPT_PRERELEASE_UPDATE, false) },
         ExportableConfigSpec(KEY_COMMENT_DISABLE, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_DISABLE, false) },
@@ -468,6 +469,7 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_COMMENT_NO_EMPTY_PAGE, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_NO_EMPTY_PAGE, false) },
         ExportableConfigSpec(KEY_COMMENT_NO_QOE, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_NO_QOE, false) },
         ExportableConfigSpec(KEY_COMMENT_NO_OPERATION, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_NO_OPERATION, false) },
+        ExportableConfigSpec(KEY_UNLOCK_COMMENT_GIF_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_UNLOCK_COMMENT_GIF_ENABLED, false) },
         ExportableConfigSpec(KEY_COMMENT_NO_HOTSPOT, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_NO_HOTSPOT, false) },
         ExportableConfigSpec(KEY_COMMENT_KEYWORD_FILTER_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_KEYWORD_FILTER_ENABLED, false) },
         ExportableConfigSpec(KEY_COMMENT_MIN_LEVEL_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_COMMENT_MIN_LEVEL_ENABLED, false) },
@@ -476,6 +478,9 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_AUTO_CLAIM_VIP_EXP_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_AUTO_CLAIM_VIP_EXP_ENABLED, false) },
         ExportableConfigSpec(KEY_CUSTOM_MINE_COMPONENT_HIDE_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_CUSTOM_MINE_COMPONENT_HIDE_ENABLED, false)
+        },
+        ExportableConfigSpec(KEY_MINE_COMPONENT_WHITELIST_MODE, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_MINE_COMPONENT_WHITELIST_MODE, false)
         },
     )
 
@@ -545,6 +550,9 @@ object ModuleSettings {
         })
         add(ExportableConfigSpec(KEY_HIDDEN_MINE_COMPONENTS, ExportableValueType.STRING_SET) {
             it.getStringSet(KEY_HIDDEN_MINE_COMPONENTS, emptySet<String>())?.toSet() ?: emptySet<String>()
+        })
+        add(ExportableConfigSpec(KEY_ALLOWED_MINE_COMPONENTS, ExportableValueType.STRING_SET) {
+            it.getStringSet(KEY_ALLOWED_MINE_COMPONENTS, emptySet<String>())?.toSet() ?: emptySet<String>()
         })
         add(ExportableConfigSpec(KEY_HIDDEN_BOTTOM_BAR_ITEMS, ExportableValueType.STRING_SET) {
             it.getStringSet(KEY_HIDDEN_BOTTOM_BAR_ITEMS, emptySet<String>())?.toSet() ?: emptySet<String>()
@@ -711,19 +719,6 @@ object ModuleSettings {
     fun getSkipVideoAdMode(prefs: SharedPreferences, category: String): SkipVideoAdMode =
         resolveSkipVideoAdMode(prefs, category)
 
-    fun getSkipVideoAdModeCached(prefs: SharedPreferences, category: String): SkipVideoAdMode =
-        getSkipVideoAdCache(prefs).modes[category] ?: SkipVideoAdMode.IGNORE
-
-    fun getSkipVideoAdCategories(prefs: SharedPreferences): Set<String> =
-        skipVideoAdCategories
-            .asSequence()
-            .filter { getSkipVideoAdMode(prefs, it.key) != SkipVideoAdMode.IGNORE }
-            .map { it.key }
-            .toSet()
-
-    fun getSkipVideoAdCategoriesCached(prefs: SharedPreferences): Set<String> =
-        getSkipVideoAdCache(prefs).enabledCategories
-
     fun isSkipVideoAdSettingsVisible(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_SKIP_VIDEO_AD_SETTINGS_VISIBLE, false)
 
@@ -757,9 +752,6 @@ object ModuleSettings {
     fun setShareRedirectToOverflowEnabled(prefs: SharedPreferences, enabled: Boolean) {
         prefs.edit().putBoolean(KEY_SHARE_REDIRECT_TO_OVERFLOW_ENABLED, enabled).apply()
     }
-
-    fun isFixLiveQualityUrlEnabled(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(KEY_FIX_LIVE_QUALITY_URL_ENABLED, false)
 
     fun isDisableHalfEndPage(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_DISABLE_HALF_END_PAGE, false)
@@ -799,9 +791,6 @@ object ModuleSettings {
         CdnEndpoint("hk_eq_01_01（Bilibili 海外）", "cn-hk-eq-01-01.bilivideo.com"),
         CdnEndpoint("hk_eq_01_03（Bilibili 海外）", "cn-hk-eq-01-03.bilivideo.com"),
     )
-
-    fun isCustomCdnEnabled(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(KEY_CUSTOM_CDN_ENABLED, false) && getCustomCdnHost(prefs) != null
 
     fun getCustomCdnHost(prefs: SharedPreferences): String? =
         normalizeCdnHost(prefs.getString(KEY_CUSTOM_CDN_HOST, null))
@@ -903,6 +892,9 @@ object ModuleSettings {
 
     fun isDynamicRemoveSchoolTabEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_DYNAMIC_REMOVE_SCHOOL_TAB_ENABLED, false)
+
+    fun isDynamicForceOldTabEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_DYNAMIC_FORCE_OLD_TAB_ENABLED, false)
 
     fun isDynamicKeywordFilterEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_DYNAMIC_KEYWORD_FILTER_ENABLED, false)
@@ -1027,6 +1019,37 @@ object ModuleSettings {
         (prefs.getStringSet(KEY_HIDDEN_MINE_COMPONENTS, emptySet()) ?: emptySet())
             .filterNot(::isMineSettingsTitle)
             .toSet()
+
+    fun isMineComponentWhitelistMode(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_MINE_COMPONENT_WHITELIST_MODE, false)
+
+    fun getAllowedMineComponents(prefs: SharedPreferences): Set<String> =
+        (prefs.getStringSet(KEY_ALLOWED_MINE_COMPONENTS, emptySet()) ?: emptySet()).toSet()
+
+    /**
+     * 「我的」頁組件過濾規則。黑名單模式隱藏勾掉的項目；白名單模式只保留勾選的項目，
+     * 熱更新新增的組件預設隱藏 (#136)。白名單為空時不過濾，避免一開啟就清空整頁。
+     * 「設置」入口永遠保留。
+     */
+    class MineComponentFilter internal constructor(
+        private val allowed: Set<String>?,
+        private val hidden: Set<String>,
+    ) {
+        operator fun contains(title: String): Boolean = when {
+            isMineSettingsTitle(title) -> false
+            allowed != null -> title !in allowed
+            else -> title in hidden
+        }
+    }
+
+    fun mineComponentFilter(prefs: SharedPreferences): MineComponentFilter {
+        if (!isCustomMineComponentHideEnabled(prefs)) return MineComponentFilter(null, emptySet())
+        if (isMineComponentWhitelistMode(prefs)) {
+            val allowed = getAllowedMineComponents(prefs)
+            if (allowed.isNotEmpty()) return MineComponentFilter(allowed, emptySet())
+        }
+        return MineComponentFilter(null, getHiddenMineComponents(prefs))
+    }
 
     fun getKnownMineComponents(prefs: SharedPreferences): Set<String> =
         (knownMineComponentsCache
@@ -1309,9 +1332,6 @@ object ModuleSettings {
     fun isSpaceFixEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_SPACE_FIX_ENABLED, false)
 
-    fun isUnlockCommentGifEnabled(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(KEY_UNLOCK_COMMENT_GIF_ENABLED, false)
-
     fun isHideDesktopIconEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_HIDE_DESKTOP_ICON, false)
 
@@ -1341,6 +1361,9 @@ object ModuleSettings {
 
     fun isCommentNoOperationEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_COMMENT_NO_OPERATION, false)
+
+    fun isUnlockCommentGifEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_UNLOCK_COMMENT_GIF_ENABLED, false)
 
     fun isCommentNoHotspotEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_COMMENT_NO_HOTSPOT, false)

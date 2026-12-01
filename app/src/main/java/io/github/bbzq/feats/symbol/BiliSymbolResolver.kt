@@ -54,6 +54,8 @@ object BiliSymbolResolver {
 
     private const val HP_HOME_RECOMMEND_FEED = "HomeRecommendFeed.Pegasus"
 
+    private const val HP_HOME_RECOMMEND_PRELOAD = "HomeRecommendPreloadHook.LoadMoreListener"
+
     private const val HP_HOME_RECOMMEND_TABS = "HomeRecommendTabs.BuildTabs"
 
     private const val HP_HOME_COMPONENT_HIDE = "HomeComponentHideHook.Components"
@@ -318,6 +320,9 @@ object BiliSymbolResolver {
         val homeRecommendFeed = scanHookPoint(HP_HOME_RECOMMEND_FEED, hookPoints, scanErrors, log) {
             scanHomeRecommendFeed(classLoader)
         }
+        val homeRecommendPreload = scanOptionalHookPoint(HP_HOME_RECOMMEND_PRELOAD, hookPoints, scanErrors, log) {
+            scanHomeRecommendPreload(classLoader, ::bridge)
+        }
         val homeRecommendTabs = scanHookPoint(HP_HOME_RECOMMEND_TABS, hookPoints, scanErrors, log) {
             scanHomeRecommendTabs(classLoader)
         }
@@ -386,6 +391,7 @@ object BiliSymbolResolver {
             bottomBar = bottomBar,
             homeRecommendFeed = homeRecommendFeed,
             homeRecommendTabs = homeRecommendTabs,
+            homeRecommendPreload = homeRecommendPreload,
             homeComponentHide = homeComponentHide,
             videoComment = videoComment,
             skipVideoAd = skipVideoAd,

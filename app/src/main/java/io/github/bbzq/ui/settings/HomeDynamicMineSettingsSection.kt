@@ -109,6 +109,12 @@ internal fun SettingsContentFactory.dynamicRows(): List<View> {
             false,
         ),
         createSwitchRow(
+            context.getString(R.string.dynamic_force_old_tab_title),
+            context.getString(R.string.dynamic_force_old_tab_summary),
+            ModuleSettings.KEY_DYNAMIC_FORCE_OLD_TAB_ENABLED,
+            false,
+        ),
+        createSwitchRow(
             context.getString(R.string.dynamic_keyword_filter_title),
             context.getString(R.string.dynamic_keyword_filter_summary),
             ModuleSettings.KEY_DYNAMIC_KEYWORD_FILTER_ENABLED,
@@ -142,6 +148,12 @@ internal fun SettingsContentFactory.mineProfileRows(): List<View> {
         ) {
             customMineComponentHideSwitch = it
         },
+        createSwitchRow(
+            context.getString(R.string.mine_component_whitelist_title),
+            context.getString(R.string.mine_component_whitelist_summary),
+            ModuleSettings.KEY_MINE_COMPONENT_WHITELIST_MODE,
+            false,
+        ),
     ).toMutableList().also { rows ->
         val components = mineComponentItems()
         if (components.isEmpty()) {
@@ -501,8 +513,13 @@ private fun SettingsContentFactory.createMineComponentPickerRow(items: List<Mine
 }
 
 private fun SettingsContentFactory.showMineComponentPickerDialog(items: List<MineComponentItem>) {
+    // 白名單模式下勾選代表「允許顯示」；尚未建立白名單時以目前黑名單結果作為初始勾選 (#136)
+    val whitelistMode = ModuleSettings.isMineComponentWhitelistMode(prefs)
+    val allowed = ModuleSettings.getAllowedMineComponents(prefs)
+    val hiddenNow = ModuleSettings.getHiddenMineComponents(prefs)
     val retained = BooleanArray(items.size) { index ->
-        items[index].name !in ModuleSettings.getHiddenMineComponents(prefs)
+        val name = items[index].name
+        if (whitelistMode && allowed.isNotEmpty()) name in allowed else name !in hiddenNow
     }
     AlertDialog.Builder(context)
         .setTitle(R.string.mine_component_title)
@@ -514,7 +531,12 @@ private fun SettingsContentFactory.showMineComponentPickerDialog(items: List<Min
             val hidden = items.indices
                 .filterNot { retained[it] }
                 .mapTo(linkedSetOf()) { items[it].name }
-            prefs.edit().putStringSet(ModuleSettings.KEY_HIDDEN_MINE_COMPONENTS, hidden).apply()
+            val editor = prefs.edit().putStringSet(ModuleSettings.KEY_HIDDEN_MINE_COMPONENTS, hidden)
+            if (whitelistMode) {
+                val kept = items.indices.filter { retained[it] }.mapTo(linkedSetOf()) { items[it].name }
+                editor.putStringSet(ModuleSettings.KEY_ALLOWED_MINE_COMPONENTS, kept)
+            }
+            editor.apply()
             refresh()
         }
         .show()
@@ -556,9 +578,6 @@ private fun SettingsContentFactory.saveHiddenHomeComponents() {
 
 private fun SettingsContentFactory.selectedTagKeys(): Set<String> =
     tagCheckBoxes.filterValues { it.isChecked }.keys.toSet()
-
-private fun SettingsContentFactory.hiddenBottomBarItemIds(): Set<String> =
-    bottomBarItemCheckBoxes.filterValues { !it.isChecked }.keys.toSet()
 
 private fun SettingsContentFactory.collectHiddenBottomBarKeys(): Set<String> {
     val allKnown = ModuleSettings.getKnownBottomBarItems(prefs).mapNotNull(::parseBottomBarItem)

@@ -20,6 +20,7 @@ import io.github.bbzq.feats.hook.ad.SkipVideoAdProgressHook
 import io.github.bbzq.feats.hook.ad.SplashAdHook
 import io.github.bbzq.feats.hook.ad.VideoDetailBannerAdHook
 import io.github.bbzq.feats.hook.comment.FreeCopyHook
+import io.github.bbzq.feats.hook.comment.CommentGifHook
 import io.github.bbzq.feats.hook.comment.VideoCommentHook
 import io.github.bbzq.feats.hook.extra.ReadEraHook
 import io.github.bbzq.feats.hook.extra.WoMicHook
@@ -34,6 +35,7 @@ import io.github.bbzq.feats.hook.home.HomeTopBarPurifyHook
 import io.github.bbzq.feats.hook.home.SearchPurifyHook
 import io.github.bbzq.feats.hook.live.LiveReservationHook
 import io.github.bbzq.feats.hook.live.LiveRoomBlurMaskHook
+import io.github.bbzq.feats.hook.live.LiveRoomQoePopupHook
 import io.github.bbzq.feats.hook.live.LiveRoomVerticalSwipeHook
 import io.github.bbzq.feats.hook.network.CustomCdnHook
 import io.github.bbzq.feats.hook.network.DownloadThreadHook
@@ -92,9 +94,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 object RoamingRuntime {
     fun isProcessSupported(packageName: String, processName: String): Boolean =
-        resolveProcessScope(packageName, processName) != ProcessScope.UNSUPPORTED
-
-    fun isSymbolResolverProcess(packageName: String, processName: String): Boolean =
         resolveProcessScope(packageName, processName) != ProcessScope.UNSUPPORTED
 
     fun start(
@@ -253,12 +252,14 @@ object RoamingRuntime {
                 ::TeenagersModeHook,
                 ::BlockUpdateHook,
                 ::VideoCommentHook,
+                ::CommentGifHook,
                 ::FullNumberFormatHook,
                 ::SpaceFixHook,
                 ::MineProfileHook,
                 ::CustomThemeHook,
                 ::BlockActivityMetaStickerHook,
                 ::LiveRoomBlurMaskHook,
+                ::LiveRoomQoePopupHook,
                 ::LiveReservationHook,
                 ::BackgroundPlayHook,
                 ::SplitScreenFullscreenHook,
