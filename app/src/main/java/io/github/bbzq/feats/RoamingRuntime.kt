@@ -10,7 +10,6 @@ import io.github.bbzq.feats.hook.PowerSaveHook
 import io.github.bbzq.feats.hook.mbgeb.HardwareDecoderHook
 import io.github.bbzq.feats.hook.mbgeb.LiveBackupUrlHook
 import io.github.bbzq.feats.hook.mbgeb.LiveQualityHook
-import io.github.bbzq.feats.hook.mbgeb.P2pDisableHook
 import io.github.bbzq.feats.hook.ad.BlockActivityMetaStickerHook
 import io.github.bbzq.feats.hook.ad.ChronosPromotionHook
 import io.github.bbzq.feats.hook.ad.PgcActivityPopupHook
@@ -267,7 +266,6 @@ object RoamingRuntime {
                 ::MediaSessionFixHook,
                 ::VideoEndRecommendHook,
                 ::HardwareDecoderHook,
-                ::P2pDisableHook,
                 ::LiveQualityHook,
                 ::LiveBackupUrlHook,
                 ::VideoDetailShareRedirectHook,

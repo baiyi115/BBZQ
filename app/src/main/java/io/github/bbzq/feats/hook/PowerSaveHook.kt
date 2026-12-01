@@ -55,8 +55,8 @@ import java.util.concurrent.ConcurrentHashMap
  * - 播放日志：`AbrParamsInterface.GetDdSwitch` 是所有 `ijkplayer.*` 实验开关的统一入口，
  *   其中吞吐日志在播放期间持续记录网络细节。
  *
- * 编码与 P2P 不在这里：它们已由 [io.github.bbzq.feats.hook.mbgeb.CodecSelection] 与
- * [io.github.bbzq.feats.hook.mbgeb.P2pDisableHook] 处理，后者按本机硬解能力筛选，比一律禁用更准。
+ * 编码与 P2P 不在这里：分别由 [io.github.bbzq.feats.hook.mbgeb.CodecSelection] 与
+ * [io.github.bbzq.feats.hook.P2pBlockHook] 处理。
  */
 class PowerSaveHook(env: RoamingEnv) : BaseRoamingHook(env) {
 

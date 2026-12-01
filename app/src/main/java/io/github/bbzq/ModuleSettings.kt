@@ -67,9 +67,6 @@ object ModuleSettings {
     /** 功耗治理：后台任务、预热服务与装饰动画的总开关。 */
     const val KEY_POWER_SAVE_ENABLED = "power_save_enabled"
 
-    /** MBGTEB 移植：关闭 IJK 播放器的 P2P / PCDN。 */
-    const val KEY_P2P_DISABLE_ENABLED = "p2p_disable_enabled"
-
     /** 普通视频尽可能优先硬件解码，保留官方软件解码退路。 */
     const val KEY_PREFER_HARDWARE_DECODER_ENABLED = "prefer_hardware_decoder_enabled"
 
@@ -849,9 +846,6 @@ object ModuleSettings {
 
     fun isCdnSpeedTestParallel(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_CDN_SPEED_TEST_PARALLEL, true)
-
-    fun isP2pDisableEnabled(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(KEY_P2P_DISABLE_ENABLED, false)
 
     fun isPreferHardwareDecoderEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_PREFER_HARDWARE_DECODER_ENABLED, false)

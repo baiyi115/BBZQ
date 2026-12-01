@@ -647,8 +647,6 @@
     <string name="power_save_enabled_summary">拦截后台自动重启、预加载服务与数据上传，并让头像挂件、直播徽章、播放器药丸与详情页胶囊的装饰动画和滚动文字定格。\n注意：未完成的下载需要手动进入下载页续传。</string>
     <string name="mbgeb_about_title">关于本栏目</string>
     <string name="mbgeb_about_summary">以下功能移植自同名浏览器脚本，均为实验性改动，默认关闭。</string>
-    <string name="mbgeb_p2p_disable_title">关闭 P2P 与 PCDN</string>
-    <string name="mbgeb_p2p_disable_summary">禁止播放器参与 P2P 上传与 PCDN 下载，减少上行带宽占用、流量与耗电。</string>
     <string name="mbgeb_prefer_hardware_decoder_title">尽可能优先硬件解码</string>
     <string name="mbgeb_prefer_hardware_decoder_summary">扩展普通视频的硬解器检测与选择，同规格候选优先硬解；不自动提升画质，不删除软解备选，保留官方失败回退。HDR、DRM、透明视频等特殊路径保持原生。更改对后续新建播放项生效，不能保证所有视频硬解或必定播放成功。</string>
     <string name="mbgeb_parallel_download_title">多主机并行下载</string>

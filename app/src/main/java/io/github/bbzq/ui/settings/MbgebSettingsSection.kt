@@ -25,12 +25,6 @@ internal fun SettingsContentFactory.mbgebRows(): List<View> = listOf(
         context.getString(R.string.mbgeb_about_summary),
     ),
     createSwitchRow(
-        context.getString(R.string.mbgeb_p2p_disable_title),
-        context.getString(R.string.mbgeb_p2p_disable_summary),
-        ModuleSettings.KEY_P2P_DISABLE_ENABLED,
-        false,
-    ),
-    createSwitchRow(
         context.getString(R.string.mbgeb_prefer_hardware_decoder_title),
         context.getString(R.string.mbgeb_prefer_hardware_decoder_summary),
         ModuleSettings.KEY_PREFER_HARDWARE_DECODER_ENABLED,
