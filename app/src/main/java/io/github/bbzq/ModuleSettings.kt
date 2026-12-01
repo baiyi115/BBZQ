@@ -381,7 +381,6 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_CDN_CELLULAR_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_CELLULAR_ENABLED, false) },
         ExportableConfigSpec(KEY_CDN_AUDIO_INDEPENDENT, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_AUDIO_INDEPENDENT, false) },
         ExportableConfigSpec(KEY_CDN_SPEED_TEST_PARALLEL, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_SPEED_TEST_PARALLEL, true) },
-        ExportableConfigSpec(KEY_P2P_DISABLE_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_P2P_DISABLE_ENABLED, false) },
         ExportableConfigSpec(KEY_PREFER_HARDWARE_DECODER_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_PREFER_HARDWARE_DECODER_ENABLED, false) },
         ExportableConfigSpec(KEY_POWER_SAVE_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_POWER_SAVE_ENABLED, false) },
         ExportableConfigSpec(KEY_PARALLEL_DOWNLOAD_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_PARALLEL_DOWNLOAD_ENABLED, false) },

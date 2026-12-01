@@ -342,7 +342,6 @@ private val CATEGORY_SWITCHES: Map<SettingsCategory, List<Pair<String, Boolean>>
         ModuleSettings.KEY_BLOCK_P2P_ENABLED to false,
         ModuleSettings.KEY_BLOCK_ALL_COMPONENT_POOLS_ENABLED to false,
         ModuleSettings.KEY_CUSTOM_COMPONENT_POOL_BLOCK_ENABLED to false,
-        ModuleSettings.KEY_P2P_DISABLE_ENABLED to false,
         ModuleSettings.KEY_PREFER_HARDWARE_DECODER_ENABLED to false,
         ModuleSettings.KEY_PARALLEL_DOWNLOAD_ENABLED to false,
         ModuleSettings.KEY_LIVE_ORIGINAL_QUALITY_ENABLED to false,
