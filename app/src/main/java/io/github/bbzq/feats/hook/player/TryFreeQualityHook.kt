@@ -33,7 +33,9 @@ class TryFreeQualityHook(env: io.github.bbzq.feats.RoamingEnv) : BaseRoamingHook
         StorySceneDetector.register(env.hostContext)
         VideoStatsOverlayController.getOrCreate(env.hostContext)
 
-        // Hook TextView to append Download Link to description when enabled
+        // Hook TextView to append download / SponsorBlock submit links to the description. Installed
+        // unconditionally so runtime switch changes take effect; the callback gates on a cheap
+        // per-call snapshot instead.
         run {
             runCatching {
                 val setTextMethod = android.widget.TextView::class.java.getMethod("setText", CharSequence::class.java, android.widget.TextView.BufferType::class.java)
@@ -64,10 +66,13 @@ class TryFreeQualityHook(env: io.github.bbzq.feats.RoamingEnv) : BaseRoamingHook
                     val resName = runCatching { tv.resources.getResourceEntryName(tv.id) }.getOrNull()?.lowercase() ?: return@hookBefore
                     if (!isTargetDescResName(resName)) return@hookBefore
                     val download = ModuleSettings.isVideoDownloadEnabled(prefs)
-                    if (!download && !isHighestBitrateEnabled() && !ModuleSettings.isPreferHardwareDecoderEnabled(prefs)) return@hookBefore
+                    val sponsorSubmit = ModuleSettings.isSkipVideoAdEnabled(prefs)
+                    val highest = isHighestBitrateEnabled()
+                    val preferHardware = ModuleSettings.isPreferHardwareDecoderEnabled(prefs)
+                    if (!download && !highest && !preferHardware && !sponsorSubmit) return@hookBefore
 
                     val textStr = text.toString()
-                    if (textStr.isNotBlank() && !textStr.contains("视频数据")) {
+                    if (textStr.isNotBlank() && DESCRIPTION_LINK_LABELS.none { textStr.contains(it) }) {
                         tv.isFocusable = true
                         tv.isClickable = true
                         tv.isEnabled = true
@@ -108,11 +113,34 @@ class TryFreeQualityHook(env: io.github.bbzq.feats.RoamingEnv) : BaseRoamingHook
                             }
                         }, 0, dlSpan.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
+                        // SponsorBlock submit Span
+                        val submitSpan = android.text.SpannableString(SPONSOR_SUBMIT_LABEL)
+                        submitSpan.setSpan(object : android.text.style.ClickableSpan() {
+                            override fun onClick(widget: android.view.View) {
+                                val targetActivity = findActivity(widget.context) ?: activity
+                                val moduleRes = env.moduleContext
+                                if (moduleRes == null) {
+                                    log("SponsorBlock panel unavailable: module context missing")
+                                    return
+                                }
+                                io.github.bbzq.feats.hook.ad.SponsorBlockSegmentListDialog.show(targetActivity, moduleRes, prefs, ::log)
+                            }
+                            override fun updateDrawState(ds: android.text.TextPaint) {
+                                super.updateDrawState(ds)
+                                ds.color = android.graphics.Color.parseColor("#FB7299")
+                                ds.isUnderlineText = false
+                            }
+                        }, 0, submitSpan.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+                        val links = buildList {
+                            if (download || highest || preferHardware) add(statsSpan)
+                            if (download) add(dlSpan)
+                            if (sponsorSubmit) add(submitSpan)
+                        }
                         spannable.append(" ")
-                        spannable.append(statsSpan)
-                        if (download) {
-                            spannable.append(" | ")
-                            spannable.append(dlSpan)
+                        links.forEachIndexed { index, link ->
+                            if (index > 0) spannable.append(" | ")
+                            spannable.append(link)
                         }
                         spannable.append(" ")
                         param.args[0] = spannable
@@ -397,6 +425,8 @@ class TryFreeQualityHook(env: io.github.bbzq.feats.RoamingEnv) : BaseRoamingHook
         /** 简介正文必然超过这个长度；更短的 setText 直接 bypass，降低全局 hook 的常驻开销。 */
         private const val MIN_DESC_TEXT_LENGTH = 24
 
+        const val SPONSOR_SUBMIT_LABEL = "空降助手"
+        val DESCRIPTION_LINK_LABELS = listOf("视频数据", "下载视频", SPONSOR_SUBMIT_LABEL, "提交空降")
         private val ALLOWED_DESC_RES_NAMES = setOf(
             "desc",
             "tv_desc",
