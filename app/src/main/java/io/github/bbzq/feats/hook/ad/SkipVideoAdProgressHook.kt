@@ -8,6 +8,7 @@ import io.github.bbzq.R
 import io.github.bbzq.SkipVideoAdMode
 import io.github.bbzq.feats.BaseRoamingHook
 import io.github.bbzq.feats.BilibiliSponsorBlock
+import io.github.bbzq.feats.SponsorBlockServers
 import io.github.bbzq.feats.RoamingEnv
 import io.github.bbzq.feats.allFields
 import io.github.bbzq.feats.allMethods
@@ -48,6 +49,7 @@ class SkipVideoAdProgressHook(env: RoamingEnv) : BaseRoamingHook(env) {
         if (env.processName != env.packageName) return
         ModuleSettings.refreshSkipVideoAdCache(prefs)
         if (!ModuleSettings.isSkipVideoAdEnabledCached(prefs)) return
+        SponsorBlockServers.initialize(prefs, env.hostContext, ::log)
         val symbols = env.symbols?.skipVideoAdProgress?.restore(classLoader)
         if (symbols == null) {
             log("startHook: SkipVideoAdProgress skipped because symbols are unavailable")
@@ -158,7 +160,9 @@ class SkipVideoAdProgressHook(env: RoamingEnv) : BaseRoamingHook(env) {
                             cachedSegmentsPair
                         } else {
                             val filtered = stateSegments.filter { segment ->
-                                (currentConfig.modes[segment.category] ?: SkipVideoAdMode.IGNORE) != SkipVideoAdMode.IGNORE
+                                if (BilibiliSponsorBlock.isLocallyDownvoted(segment.uuid)) return@filter false
+                                val key = ModuleSettings.sponsorBlockCategoryRecordKey(segment.category)
+                                (currentConfig.modes[key] ?: SkipVideoAdMode.IGNORE) != SkipVideoAdMode.IGNORE
                             }
                             val pair = Pair(durationMs, filtered)
                             lastSegmentsRef = stateSegments
@@ -647,13 +651,16 @@ class SkipVideoAdProgressHook(env: RoamingEnv) : BaseRoamingHook(env) {
     private fun isSupportedProgressView(view: ProgressBar): Boolean =
         isPlayerSeekView(view) || isStorySeekBar(view) || isInlineProgressView(view)
 
-    // draw 时每个分段都要查一次颜色；categories 是固定列表，预先建 map 避免逐帧线性扫描
+    // draw 时每个分段都要查一次颜色；categories 是固定列表，预先建 map 避免逐帧线性扫描。
+    // 子类别（如 aigc_voiceover / aicg_script）按 record key 回退到所属类别，对齐 sponsorBlockCategoryFor 的解析。
     private val categoryColors by lazy {
         ModuleSettings.skipVideoAdCategories.associate { it.key to it.color }
     }
 
     private fun colorFor(category: String): Int =
-        categoryColors[category] ?: 0xFFFB7299.toInt()
+        categoryColors[category]
+            ?: categoryColors[ModuleSettings.sponsorBlockCategoryRecordKey(category)]
+            ?: 0xFFFB7299.toInt()
 
     private fun Class<*>.isNumericType(): Boolean =
         this == Int::class.javaPrimitiveType ||
