@@ -12,6 +12,7 @@ import io.github.bbzq.feats.hookBefore
 class FullNumberFormatHook(env: RoamingEnv) : BaseRoamingHook(env) {
     override fun startHook() {
         if (env.processName != env.packageName) return
+        if (!ModuleSettings.isFullNumberFormatEnabled(prefs)) return
 
         val methods = env.symbols?.fullNumberFormat?.restore(classLoader)?.formatterMethods.orEmpty()
         methods.forEach { method ->
@@ -61,8 +62,14 @@ class FullNumberFormatHook(env: RoamingEnv) : BaseRoamingHook(env) {
 
     /** The author-space header still receives BiliMemberCard directly on current clients. */
     private fun hookSpaceCounts() {
-        SPACE_HEADER_FRAGMENT_CLASSES.asSequence()
+        val matchedClasses = SPACE_HEADER_FRAGMENT_CLASSES.asSequence()
             .mapNotNull(::loadClassOrNull)
+            .toList()
+        if (matchedClasses.isEmpty()) {
+            log("FullNumberFormatHook: no legacy SpaceHeaderFragment class found on host (space counts skipped)")
+            return
+        }
+        matchedClasses.asSequence()
             .flatMap { type -> type.declaredMethods.asSequence() }
             .filter { method ->
                 method.returnType == Void.TYPE &&

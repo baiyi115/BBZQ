@@ -406,7 +406,7 @@ class HomeRecommendAdHook(env: RoamingEnv) : BaseRoamingHook(env) {
         if (removed == 0) return null
 
         param.result = filtered
-        writeBackFilteredItems(param.thisObject, symbols.itemsField, filtered)
+        writeBackFilteredItems(param.thisObject, symbols.itemsField, items, filtered)
         return FilterResult(removed, reasons)
     }
 
@@ -640,8 +640,10 @@ class HomeRecommendAdHook(env: RoamingEnv) : BaseRoamingHook(env) {
         if (!hasGameKeyword) return false
         return GAME_PROMO_AD_KEYWORDS.any(text::contains) ||
             text.contains("点我玩玩") ||
+            text.contains("點我玩玩") ||
             text.contains("去拼多多") ||
-            text.contains("领取福利")
+            text.contains("领取福利") ||
+            text.contains("領取福利")
     }
 
     private fun isWideCard(item: Any, symbols: FilterSymbols): Boolean {
@@ -654,8 +656,21 @@ class HomeRecommendAdHook(env: RoamingEnv) : BaseRoamingHook(env) {
         return smallCard != true
     }
 
-    private fun writeBackFilteredItems(target: Any?, field: Field?, items: List<Any?>) {
+    private fun writeBackFilteredItems(
+        target: Any?,
+        field: Field?,
+        originalItems: List<*>,
+        items: List<Any?>,
+    ) {
         if (target == null || field == null) return
+        val matchesOriginal = runCatching { field.get(target) === originalItems }.getOrDefault(false)
+        if (!matchesOriginal) {
+            if (!fieldWriteFailedLogged) {
+                fieldWriteFailedLogged = true
+                log("HomeRecommendAd skipped writeback: ${field.declaringClass.name}.${field.name} does not hold returned items list")
+            }
+            return
+        }
         runCatching {
             field.set(target, items)
         }.onFailure { throwable ->
@@ -752,6 +767,7 @@ class HomeRecommendAdHook(env: RoamingEnv) : BaseRoamingHook(env) {
             "游戏中心",
             "遊戲中心",
             "点我玩玩",
+            "點我玩玩",
         )
         private val GAME_PROMO_AD_KEYWORDS = listOf(
             "广告",
@@ -760,6 +776,7 @@ class HomeRecommendAdHook(env: RoamingEnv) : BaseRoamingHook(env) {
             "推廣",
             "福利",
             "领福利",
+            "領福利",
         )
     }
 }

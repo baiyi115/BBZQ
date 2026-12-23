@@ -5,50 +5,122 @@ import io.github.bbzq.prefs.AccessKeyRepository
 import java.lang.reflect.Modifier
 
 internal object HostAccountResolver {
-    fun resolve(context: Context, classLoader: ClassLoader): Snapshot {
+    sealed class Resolution {
+        data class Ready(val snapshot: Snapshot) : Resolution()
+        data class NotReady(val reason: String) : Resolution()
+    }
+
+    fun resolve(
+        context: Context,
+        classLoader: ClassLoader,
+        log: ((String) -> Unit)? = null,
+    ): Snapshot =
+        (resolveDetailed(context, classLoader, log) as? Resolution.Ready)?.snapshot ?: Snapshot.LOGGED_OUT
+
+    fun resolveDetailed(
+        context: Context,
+        classLoader: ClassLoader,
+        log: ((String) -> Unit)? = null,
+    ): Resolution {
         return runCatching {
             val accountClass = ACCOUNT_CLASS_NAMES.firstNotNullOfOrNull(classLoader::findClassOrNull)
-                ?: return@runCatching Snapshot.LOGGED_OUT
+                ?: run {
+                    log?.invoke("HostAccountResolver: BiliAccounts class missing")
+                    return@runCatching Resolution.NotReady("BiliAccounts class missing")
+                }
             val getMethod = accountClass.allMethods().firstOrNull { method ->
                 Modifier.isStatic(method.modifiers) &&
                     method.returnType == accountClass && method.parameterCount == 1 &&
                     Context::class.java.isAssignableFrom(method.parameterTypes[0])
-            } ?: return@runCatching Snapshot.LOGGED_OUT
-            val account = getMethod.invoke(null, context) ?: return@runCatching Snapshot.LOGGED_OUT
+            } ?: run {
+                log?.invoke("HostAccountResolver: BiliAccounts.get(Context) missing")
+                return@runCatching Resolution.NotReady("BiliAccounts.get missing")
+            }
+            val account = runCatching { getMethod.invoke(null, context) }.onFailure { err ->
+                log?.invoke("HostAccountResolver: BiliAccounts.get threw ${err.javaClass.simpleName}: ${err.message}")
+            }.getOrNull() ?: return@runCatching Resolution.NotReady("BiliAccounts.get returned null")
+            // Check AccountRuntime before invoking isLogin() so an uninitialized host runtime does
+            // not masquerade as logged-out during Application.attach().
+            if (!isAccountRuntimeReady(classLoader)) {
+                log?.invoke("HostAccountResolver: AccountRuntime not initialized")
+                return@runCatching Resolution.NotReady("AccountRuntime not initialized")
+            }
             val loginMethods = accountClass.allMethods().filter { method ->
                 method.parameterCount == 0 && method.returnType == Boolean::class.javaPrimitiveType &&
                     (method.name == "isLogin" || Modifier.isStatic(method.modifiers))
             }.toList()
-            val loggedIn = loginMethods.any { method ->
-                runCatching {
+            var succeededCalls = 0
+            var threwAny = false
+            val isLoginResult = loginMethods.any { method ->
+                val result = runCatching {
                     method.invoke(if (Modifier.isStatic(method.modifiers)) null else account) == true
-                }.getOrDefault(false)
+                }
+                if (result.isSuccess) {
+                    succeededCalls++
+                    result.getOrDefault(false)
+                } else {
+                    threwAny = true
+                    val err = result.exceptionOrNull()
+                    log?.invoke("HostAccountResolver: ${method.name}() threw ${err?.javaClass?.simpleName}: ${err?.message}")
+                    false
+                }
             }
-            if (!loggedIn) return@runCatching Snapshot.LOGGED_OUT
 
             val profile = resolveProfile(classLoader)
-            val uid = accountClass.allMethods().asSequence()
-                .filter { method ->
-                    method.parameterCount == 0 && method.returnType == Long::class.javaPrimitiveType &&
-                        (method.name == "mid" || Modifier.isStatic(method.modifiers))
+            val uid = resolveMid(accountClass, account, profile)
+            val loggedIn = isLoginResult || (uid != null && uid > 0L)
+            if (!isLoginResult && loggedIn) {
+                log?.invoke("HostAccountResolver: isLogin=false fallback triggered via mid=$uid")
+            }
+            if (!loggedIn) {
+                if (succeededCalls == 0 || threwAny) {
+                    log?.invoke("HostAccountResolver: isLogin unavailable (succeeded=$succeededCalls, threw=$threwAny)")
+                    return@runCatching Resolution.NotReady("isLogin unavailable (succeeded=$succeededCalls,threw=$threwAny)")
                 }
-                .mapNotNull { method ->
-                    runCatching {
-                        method.invoke(if (Modifier.isStatic(method.modifiers)) null else account) as? Long
-                    }.getOrNull()
-                }
-                .firstOrNull { it > 0L }
-                ?: (profile?.callMethod("getMid") as? Long)?.takeIf { it > 0L }
+                log?.invoke("HostAccountResolver: loggedOut (isLogin=false, mid=${uid ?: 0L}, profile=${profile != null})")
+                return@runCatching Resolution.Ready(Snapshot.LOGGED_OUT)
+            }
+
             val accessKey = resolveAccessKey(accountClass, account)
             val level = resolveLevel(profile)
-            Snapshot(
-                loggedIn = true,
-                uid = uid?.toString().orEmpty(),
-                userName = profile?.callMethod("getUserName")?.toString().orEmpty(),
-                accessKey = accessKey,
-                level = level,
+            Resolution.Ready(
+                Snapshot(
+                    loggedIn = true,
+                    uid = uid?.toString().orEmpty(),
+                    userName = profile?.callMethod("getUserName")?.toString().orEmpty(),
+                    accessKey = accessKey,
+                    level = level,
+                ),
             )
-        }.getOrDefault(Snapshot.LOGGED_OUT)
+        }.getOrElse { error ->
+            log?.invoke("HostAccountResolver: unexpected error ${error.javaClass.simpleName}: ${error.message}")
+            Resolution.NotReady("resolve error: ${error.javaClass.simpleName}")
+        }
+    }
+
+    private fun resolveMid(accountClass: Class<*>, account: Any, profile: Any?): Long? =
+        accountClass.allMethods().asSequence()
+            .filter { method ->
+                method.parameterCount == 0 && method.returnType == Long::class.javaPrimitiveType &&
+                    (method.name == "mid" || method.name == "loadAccessTokenMid" || Modifier.isStatic(method.modifiers))
+            }
+            .mapNotNull { method ->
+                runCatching {
+                    method.invoke(if (Modifier.isStatic(method.modifiers)) null else account) as? Long
+                }.getOrNull()
+            }
+            .firstOrNull { it > 0L }
+            ?: (profile?.callMethod("getMid") as? Long)?.takeIf { it > 0L }
+
+    private fun isAccountRuntimeReady(classLoader: ClassLoader): Boolean {
+        val runtimeClass = ACCOUNT_RUNTIME_CLASS_NAMES.firstNotNullOfOrNull(classLoader::findClassOrNull)
+            ?: return true
+        val accountField = runtimeClass.declaredFields.firstOrNull { field ->
+            Modifier.isStatic(field.modifiers) &&
+                (field.type.simpleName == "IAccount" || field.name == "d")
+        }?.takeIf { it.type.simpleName == "IAccount" } ?: return true
+        accountField.isAccessible = true
+        return runCatching { accountField.get(null) != null }.getOrDefault(false)
     }
 
     private fun resolveAccessKey(accountClass: Class<*>, account: Any): String {
@@ -106,6 +178,11 @@ internal object HostAccountResolver {
     private val ACCOUNT_CLASS_NAMES = arrayOf(
         "com.bilibili.lib.accounts.BiliAccounts",
         "com.bilibili.app.accounts.BiliAccounts",
+    )
+
+    private val ACCOUNT_RUNTIME_CLASS_NAMES = arrayOf(
+        "com.bilibili.lib.accounts.AccountRuntime",
+        "com.bilibili.app.accounts.AccountRuntime",
     )
 
     private val ACCOUNT_INFO_CLASS_NAMES = arrayOf(
