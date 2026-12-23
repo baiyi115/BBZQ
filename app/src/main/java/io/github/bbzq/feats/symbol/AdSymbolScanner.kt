@@ -65,14 +65,14 @@ internal fun scanRewardAd(
     val activityCount = listOfNotNull(activityOnCreate, activityOnResume, activityOnStop).size
 
     val headerClass = classLoader.loadClassOrNull(REWARD_HEADER_VIEW)
-    val headerSetTotalTime = headerClass?.findRewardTimerSetter("setTotalTime", Int::class.javaPrimitiveType!!)
-    val headerSetElapsedTime = headerClass?.findRewardTimerSetter("setElapsedTime", Long::class.javaPrimitiveType!!)
+    val headerSetTotalTime = headerClass?.findRewardTimerSetter("setTotalTime", java.lang.Integer.TYPE)
+    val headerSetElapsedTime = headerClass?.findRewardTimerSetter("setElapsedTime", java.lang.Long.TYPE)
     val headerStartTimer = headerClass?.findMethod("startTimer", Void.TYPE)
     val headerCount = listOfNotNull(headerSetTotalTime, headerSetElapsedTime, headerStartTimer).size
 
     val countDownClass = classLoader.loadClassOrNull(REWARD_COUNT_DOWN_TEXT_VIEW)
-    val countDownSetTotalTime = countDownClass?.findRewardTimerSetter("setTotalTime", Int::class.javaPrimitiveType!!)
-    val countDownSetElapsedTime = countDownClass?.findRewardTimerSetter("setElapsedTime", Long::class.javaPrimitiveType!!)
+    val countDownSetTotalTime = countDownClass?.findRewardTimerSetter("setTotalTime", java.lang.Integer.TYPE)
+    val countDownSetElapsedTime = countDownClass?.findRewardTimerSetter("setElapsedTime", java.lang.Long.TYPE)
     val countDownCount = listOfNotNull(countDownSetTotalTime, countDownSetElapsedTime).size
 
     val miniGameRewardClass = classLoader.loadClassOrNull(REWARD_MINI_GAME_ABILITY)
@@ -692,7 +692,7 @@ internal fun scanSkipVideoAdAutoLike(
                 MethodMatcher.create()
                     .declaredClass(owner)
                     .paramCount(0)
-                    .returnType(Boolean::class.javaPrimitiveType!!)
+                    .returnType(java.lang.Boolean.TYPE)
                     .addUsingField(
                         UsingFieldMatcher().field(
                             FieldMatcher.create()
@@ -709,13 +709,17 @@ internal fun scanSkipVideoAdAutoLike(
                     it.returnType == Boolean::class.javaPrimitiveType
             }
     }?.apply { isAccessible = true }
-    val storyActionOwner = classLoader.loadClassOrNull(STORY_ACTION_OWNER)
     val storyWidgetClasses = listOf(STORY_LIKE_WIDGET, STORY_LANDSCAPE_LIKE_WIDGET)
         .mapNotNull { classLoader.loadClassOrNull(it) }
         .distinctBy { it.name }
     val storyBindMethods = storyWidgetClasses
         .flatMap { type -> type.allMethods().filter { it.isStoryBindMethod() } }
         .distinctBy(Method::toGenericString)
+    val storyActionOwner = storyBindMethods
+        .firstOrNull()
+        ?.parameterTypes
+        ?.firstOrNull()
+        ?: classLoader.loadClassOrNull(STORY_ACTION_OWNER)?.takeIf { it.isStoryActionOwnerType() }
     val geminiLikeWidget = classLoader.loadClassOrNull(GEMINI_PLAYER_LIKE_WIDGET)
     if (detailLikeInflate == null && storyWidgetClasses.isEmpty() && geminiLikeWidget == null) {
         return SymbolScanResult.Missing("skip video ad auto-like hook points not found")
@@ -762,7 +766,6 @@ private fun Method.isStoryBindMethod(): Boolean =
         parameterTypes[0].isStoryActionOwnerType()
 
 private fun Class<*>.isStoryActionOwnerType(): Boolean {
-    if (name == STORY_ACTION_OWNER) return true
     val methods = allMethods().toList()
     return methods.any {
         it.name == "getData" && it.parameterCount == 0
