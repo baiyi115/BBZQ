@@ -485,6 +485,14 @@
     <string name="symbol_cache_refresh_no_status">No scan result yet. Start Bilibili first, or tap here to rescan.</string>
     <string name="symbol_cache_refresh_no_report">No scan report yet.</string>
     <string name="symbol_cache_refresh_summary_with_time">%1$s\nUpdated: %2$s</string>
+    <string name="hook_health_title">Hook health check</string>
+    <string name="hook_health_dialog_title">Hook health check</string>
+    <string name="hook_health_no_stats">No runtime hook stats in this process. Open settings inside Bilibili to inspect live status.</string>
+    <string name="hook_health_summary">Active %1$d · Pending %2$d · Issues %3$d · Idle %4$d</string>
+    <string name="hook_health_filter_issues">Issues only</string>
+    <string name="hook_health_filter_all">Show all</string>
+    <string name="hook_health_copy_report">Copy report</string>
+    <string name="hook_health_report_copied">Hook health report copied</string>
     <string name="symbol_cache_refresh_dialog_title">Scan cache</string>
     <string name="symbol_cache_refresh_dialog_message">Current scan result:\n%1$s\n\n</string>
     <string name="symbol_cache_refresh_confirm">Clear and rescan</string>
@@ -585,6 +593,10 @@
     <string name="playback_transparent_status_bar_summary">Extends the video page under the status bar and makes it transparent. Some systems may still show status bar icons.</string>
     <string name="playback_portrait_control_title">Hide player portrait button</string>
     <string name="playback_portrait_control_summary">Hides the portrait switch button in the player controls.</string>
+    <string name="playback_default_speed_title">Default playback speed</string>
+    <string name="playback_default_speed_summary">Applies the speed below when opening a video. You can still change it manually, and long-press speed is unaffected.</string>
+    <string name="playback_default_speed_value_title">Default speed</string>
+    <string name="playback_default_speed_value_summary">Current: %1$.1fx</string>
     <string name="playback_triple_speed_title">Unlock 3x playback speed</string>
     <string name="playback_triple_speed_summary">3x speed is a server-side A/B test. Turning this on forces the test group: the speed menu gets a 3.0x tier and the 50 fps limit is removed.</string>
     <string name="playback_long_press_speed_lock_title">Lock long-press speed</string>

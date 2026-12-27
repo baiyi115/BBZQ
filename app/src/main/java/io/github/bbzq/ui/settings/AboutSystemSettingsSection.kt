@@ -24,6 +24,7 @@ import io.github.bbzq.RootUtils
 import io.github.bbzq.RuntimeEnvironmentInfo
 import io.github.bbzq.SettingsActivity
 import io.github.bbzq.UpdateChecker
+import io.github.bbzq.feats.HookHealthTracker
 import io.github.bbzq.prefs.AccessKeyRepository
 import io.github.bbzq.ui.MarkdownFormatter
 import io.github.bbzq.ui.settings.SettingsContentFactory.Companion.PROJECT_REPOSITORY_URL
@@ -94,6 +95,7 @@ internal fun SettingsContentFactory.configBackupRows(): List<View> = listOf(
         context.getString(R.string.about_import_config_summary),
     ) { onImportClick() },
     createSymbolCacheRefreshRow(),
+    createHookHealthRow(),
 )
 
 internal fun SettingsContentFactory.hiddenFeatureSections(): List<SectionSpec> = listOf(
@@ -561,6 +563,115 @@ internal fun SettingsContentFactory.symbolScanSummary(): String {
 private fun SettingsContentFactory.symbolScanReport(): String =
     prefs.getString(ModuleSettings.KEY_SYMBOL_SCAN_STATUS_REPORT, null)
         ?: context.getString(R.string.symbol_cache_refresh_no_report)
+
+private fun SettingsContentFactory.createHookHealthRow(): View {
+    val summaryView = TextView(context).apply {
+        text = hookHealthRowSummary()
+        textSize = 12f
+        setTextColor(summaryTextColor)
+        setPadding(0, dp(4), 0, 0)
+    }
+    return LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        isClickable = true
+        isFocusable = true
+        setOnClickListener {
+            summaryView.text = hookHealthRowSummary()
+            showHookHealthDialog()
+        }
+        addView(TextView(context).apply {
+            text = context.getString(R.string.hook_health_title)
+            textSize = 15f
+            setTextColor(titleTextColor)
+        })
+        addView(summaryView)
+        registerSearchTarget(
+            this,
+            context.getString(R.string.hook_health_title),
+            context.getString(R.string.hook_health_no_stats),
+            "action:${context.getString(R.string.hook_health_title)}",
+        )
+    }
+}
+
+private fun SettingsContentFactory.hookHealthRowSummary(): String {
+    val snapshots = HookHealthTracker.snapshot()
+    if (snapshots.isEmpty()) return context.getString(R.string.hook_health_no_stats)
+    val summary = HookHealthTracker.summarize(snapshots)
+    return context.getString(
+        R.string.hook_health_summary,
+        summary.active,
+        summary.pending,
+        summary.issues,
+        summary.idle,
+    )
+}
+
+private fun SettingsContentFactory.showHookHealthDialog() {
+    val snapshots = HookHealthTracker.snapshot()
+    val header = RuntimeEnvironmentInfo.versionSummary(context, prefs)
+    val symbolReport = prefs.getString(ModuleSettings.KEY_SYMBOL_SCAN_STATUS_REPORT, null)
+    var issuesOnly = false
+
+    val content = TextView(context).apply {
+        text = HookHealthTracker.formatReport(
+            snapshots = snapshots,
+            issuesOnly = issuesOnly,
+            header = header,
+            symbolReport = symbolReport,
+        )
+        textSize = 12f
+        typeface = Typeface.MONOSPACE
+        setTextColor(titleTextColor)
+        setTextIsSelectable(true)
+        setPadding(dp(18), dp(14), dp(18), dp(14))
+    }
+    val scroll = ScrollView(context).apply {
+        addView(
+            content,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+    }
+    val dialog = AlertDialog.Builder(context)
+        .setTitle(R.string.hook_health_dialog_title)
+        .setView(scroll)
+        .setPositiveButton(R.string.runtime_environment_ok, null)
+        .setNegativeButton(R.string.hook_health_copy_report) { _, _ ->
+            val fullReport = HookHealthTracker.formatReport(
+                snapshots = HookHealthTracker.snapshot(),
+                issuesOnly = false,
+                header = header,
+                symbolReport = symbolReport,
+            )
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("BBZQ Hook Health", fullReport))
+            Toast.makeText(context, R.string.hook_health_report_copied, Toast.LENGTH_SHORT).show()
+        }
+        .setNeutralButton(R.string.hook_health_filter_issues, null)
+        .create()
+
+    dialog.setOnShowListener {
+        val filterButton = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+        filterButton.setOnClickListener {
+            issuesOnly = !issuesOnly
+            filterButton.text = context.getString(
+                if (issuesOnly) R.string.hook_health_filter_all else R.string.hook_health_filter_issues,
+            )
+            content.text = HookHealthTracker.formatReport(
+                snapshots = HookHealthTracker.snapshot(),
+                issuesOnly = issuesOnly,
+                header = header,
+                symbolReport = symbolReport,
+            )
+            scroll.scrollTo(0, 0)
+        }
+    }
+    dialog.show()
+}
 
 private fun formatTime(value: Long): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(value))

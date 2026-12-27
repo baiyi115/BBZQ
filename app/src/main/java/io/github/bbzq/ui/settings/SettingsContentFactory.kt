@@ -194,6 +194,14 @@ class SettingsContentFactory(
 
     internal lateinit var customLongPressSpeedSeekBar: SeekBar
 
+    internal lateinit var defaultPlaybackSpeedSwitch: Switch
+
+    internal lateinit var defaultPlaybackSpeedRow: View
+
+    internal lateinit var defaultPlaybackSpeedSummary: TextView
+
+    internal lateinit var defaultPlaybackSpeedSeekBar: SeekBar
+
     internal lateinit var skipVideoAdAutoLikeSwitch: Switch
 
     internal lateinit var sponsorBlockPreferredNodeSummary: TextView
@@ -821,6 +829,22 @@ class SettingsContentFactory(
             customLongPressSpeedRow.alpha = if (rowEnabled) 1f else 0.45f
             if (::customLongPressSpeedSeekBar.isInitialized) {
                 customLongPressSpeedSeekBar.isEnabled = rowEnabled
+            }
+        }
+        val defaultPlaybackSpeedEnabled = ModuleSettings.isPlayerDefaultSpeedEnabled(prefs)
+        if (::defaultPlaybackSpeedSwitch.isInitialized) {
+            defaultPlaybackSpeedSwitch.isChecked = defaultPlaybackSpeedEnabled
+        }
+        if (::defaultPlaybackSpeedSeekBar.isInitialized) {
+            val tenths = ModuleSettings.getPlayerDefaultSpeedTenths(prefs)
+            defaultPlaybackSpeedSeekBar.progress = tenths - ModuleSettings.MIN_DEFAULT_PLAYBACK_SPEED_TENTHS
+            defaultPlaybackSpeedSummary.text = defaultPlaybackSpeedSummary(tenths)
+        }
+        if (::defaultPlaybackSpeedRow.isInitialized) {
+            defaultPlaybackSpeedRow.isEnabled = defaultPlaybackSpeedEnabled
+            defaultPlaybackSpeedRow.alpha = if (defaultPlaybackSpeedEnabled) 1f else 0.45f
+            if (::defaultPlaybackSpeedSeekBar.isInitialized) {
+                defaultPlaybackSpeedSeekBar.isEnabled = defaultPlaybackSpeedEnabled
             }
         }
         if (::skipVideoAdAutoLikeSwitch.isInitialized) {

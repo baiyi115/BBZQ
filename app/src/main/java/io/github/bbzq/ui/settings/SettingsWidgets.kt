@@ -382,6 +382,7 @@ private val CATEGORY_SWITCHES: Map<SettingsCategory, List<Pair<String, Boolean>>
         ModuleSettings.KEY_ALLOW_MINI_PLAY_ENABLED to false,
         ModuleSettings.KEY_PLAY_ARC_CONF_ENABLED to false,
         ModuleSettings.KEY_FIX_MEDIA_SESSION_CARD to false,
+        ModuleSettings.KEY_PLAYER_DEFAULT_SPEED_ENABLED to false,
         ModuleSettings.KEY_PLAYER_TRIPLE_SPEED_ENABLED to false,
         ModuleSettings.KEY_PLAYER_LONG_PRESS_SPEED_LOCK_ENABLED to false,
         ModuleSettings.KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED to false,
@@ -481,7 +482,8 @@ private fun SettingsContentFactory.isSkipVideoAdSwitchKey(key: String): Boolean 
         key == ModuleSettings.KEY_SKIP_VIDEO_AD_AUTO_LIKE_ENABLED
 
 private fun SettingsContentFactory.shouldRefreshAfterSwitchChanged(key: String): Boolean =
-    key == ModuleSettings.KEY_PLAYER_TRIPLE_SPEED_ENABLED ||
+    key == ModuleSettings.KEY_PLAYER_DEFAULT_SPEED_ENABLED ||
+        key == ModuleSettings.KEY_PLAYER_TRIPLE_SPEED_ENABLED ||
         key == ModuleSettings.KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED ||
         key == ModuleSettings.KEY_PURIFY_STORY_VIDEO_AD_ENABLED ||
         key == ModuleSettings.KEY_DISABLE_LONG_PRESS_COPY_ENABLED ||

@@ -56,6 +56,8 @@ object ModuleSettings {
     const val KEY_PLAYER_LONG_PRESS_SPEED_LOCK_ENABLED = "player_long_press_speed_lock_enabled"
     const val KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED = "player_custom_long_press_speed_enabled"
     const val KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_VALUE = "player_custom_long_press_speed_value"
+    const val KEY_PLAYER_DEFAULT_SPEED_ENABLED = "player_default_speed_enabled"
+    const val KEY_PLAYER_DEFAULT_SPEED_VALUE = "player_default_speed_value"
     const val KEY_FAKE_WIFI_ENABLED = "fake_wifi_enabled"
     const val KEY_DISABLE_HALF_END_PAGE = "disable_half_end_page"
     const val KEY_DISABLE_ALL_END_PAGE = "disable_all_end_page"
@@ -389,6 +391,9 @@ object ModuleSettings {
         ExportableConfigSpec(KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED, ExportableValueType.BOOLEAN) {
             it.getBoolean(KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_ENABLED, false)
         },
+        ExportableConfigSpec(KEY_PLAYER_DEFAULT_SPEED_ENABLED, ExportableValueType.BOOLEAN) {
+            it.getBoolean(KEY_PLAYER_DEFAULT_SPEED_ENABLED, false)
+        },
         ExportableConfigSpec(KEY_CUSTOM_CDN_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CUSTOM_CDN_ENABLED, false) },
         ExportableConfigSpec(KEY_CDN_WIFI_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_WIFI_ENABLED, false) },
         ExportableConfigSpec(KEY_CDN_CELLULAR_ENABLED, ExportableValueType.BOOLEAN) { it.getBoolean(KEY_CDN_CELLULAR_ENABLED, false) },
@@ -503,6 +508,9 @@ object ModuleSettings {
         })
         add(ExportableConfigSpec(KEY_PLAYER_CUSTOM_LONG_PRESS_SPEED_VALUE, ExportableValueType.INT) { prefs ->
             getPlayerCustomLongPressSpeedTenths(prefs)
+        })
+        add(ExportableConfigSpec(KEY_PLAYER_DEFAULT_SPEED_VALUE, ExportableValueType.INT) { prefs ->
+            getPlayerDefaultSpeedTenths(prefs)
         })
         add(ExportableConfigSpec(KEY_PURIFY_STORY_VIDEO_AD_TAGS, ExportableValueType.STRING_SET) {
             it.getStringSet(KEY_PURIFY_STORY_VIDEO_AD_TAGS, defaultStoryVideoAdTags)?.toSet() ?: defaultStoryVideoAdTags
@@ -704,6 +712,20 @@ object ModuleSettings {
 
     fun getPlayerCustomLongPressSpeedValue(prefs: SharedPreferences): Float =
         getPlayerCustomLongPressSpeedTenths(prefs) / 10f
+
+    const val MIN_DEFAULT_PLAYBACK_SPEED_TENTHS = 5
+    const val MAX_DEFAULT_PLAYBACK_SPEED_TENTHS = 40
+    const val DEFAULT_PLAYBACK_SPEED_TENTHS = 10
+
+    fun isPlayerDefaultSpeedEnabled(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_PLAYER_DEFAULT_SPEED_ENABLED, false)
+
+    fun getPlayerDefaultSpeedTenths(prefs: SharedPreferences): Int =
+        prefs.getInt(KEY_PLAYER_DEFAULT_SPEED_VALUE, DEFAULT_PLAYBACK_SPEED_TENTHS)
+            .coerceIn(MIN_DEFAULT_PLAYBACK_SPEED_TENTHS, MAX_DEFAULT_PLAYBACK_SPEED_TENTHS)
+
+    fun getPlayerDefaultSpeedValue(prefs: SharedPreferences): Float =
+        getPlayerDefaultSpeedTenths(prefs) / 10f
 
     fun isSkipVideoAdEnabled(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(KEY_SKIP_VIDEO_AD_ENABLED, false)

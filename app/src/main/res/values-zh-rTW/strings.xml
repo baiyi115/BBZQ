@@ -485,6 +485,14 @@
     <string name="symbol_cache_refresh_no_status">暫無掃描結果。請先啟動嗶哩嗶哩，或點擊此項重新掃描。</string>
     <string name="symbol_cache_refresh_no_report">暫無掃描報告。</string>
     <string name="symbol_cache_refresh_summary_with_time">%1$s\n更新時間：%2$s</string>
+    <string name="hook_health_title">Hook 健康度檢測</string>
+    <string name="hook_health_dialog_title">Hook 健康度檢測</string>
+    <string name="hook_health_no_stats">目前程序暫無 Hook 統計，請在嗶哩嗶哩內開啟設定檢視。</string>
+    <string name="hook_health_summary">已生效 %1$d · 待觸發 %2$d · 異常 %3$d · 略過 %4$d</string>
+    <string name="hook_health_filter_issues">只看異常</string>
+    <string name="hook_health_filter_all">顯示全部</string>
+    <string name="hook_health_copy_report">複製報告</string>
+    <string name="hook_health_report_copied">已複製 Hook 健康度報告</string>
     <string name="symbol_cache_refresh_dialog_title">掃描快取</string>
     <string name="symbol_cache_refresh_dialog_message">目前掃描結果：\n%1$s\n\n</string>
     <string name="symbol_cache_refresh_confirm">清除並重掃</string>
@@ -592,6 +600,10 @@
     <string name="playback_transparent_status_bar_summary">影片詳情頁延伸到狀態列並將其設為透明；部分系統仍會顯示狀態列圖示。</string>
     <string name="playback_portrait_control_title">隱藏播放器直式按鈕</string>
     <string name="playback_portrait_control_summary">隱藏播放器控制層中的「直式」切換按鈕。</string>
+    <string name="playback_default_speed_title">預設播放倍速</string>
+    <string name="playback_default_speed_summary">開啟影片時自動套用下方設定的倍速；進入後仍可手動調整，且不影響長按倍速。</string>
+    <string name="playback_default_speed_value_title">預設倍速數值</string>
+    <string name="playback_default_speed_value_summary">目前：%1$.1f 倍</string>
     <string name="playback_triple_speed_title">解鎖播放器 3 倍速</string>
     <string name="playback_triple_speed_summary">3 倍速由伺服器端灰度控制，開啟後強制進入實驗組：倍速選單新增 3.0x，並取消 50 幀限制。</string>
     <string name="playback_long_press_speed_lock_title">長按倍速鎖定</string>

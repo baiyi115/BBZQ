@@ -22,9 +22,31 @@ internal object QualityRangePolicy {
         startsWith("com.bilibili.ship.theseus.united.$subpackagePrefix") ||
             startsWith("com.bilibili.ship.theseus2.united.$subpackagePrefix")
 
+    const val QUALITY_DEFAULT = 0
+    const val QUALITY_FOLLOW_FULLSCREEN = 1
+
+    fun resolveEffectiveHalfQn(halfQn: Int, fullQn: Int): Int = when {
+        halfQn == QUALITY_FOLLOW_FULLSCREEN -> if (fullQn > QUALITY_FOLLOW_FULLSCREEN) fullQn else QUALITY_DEFAULT
+        halfQn > QUALITY_FOLLOW_FULLSCREEN -> halfQn
+        else -> QUALITY_DEFAULT
+    }
+
+    fun resolveTargetQn(fullScreen: Boolean, halfQn: Int, fullQn: Int): Int =
+        if (fullScreen) {
+            if (fullQn > QUALITY_FOLLOW_FULLSCREEN) fullQn else QUALITY_DEFAULT
+        } else {
+            resolveEffectiveHalfQn(halfQn, fullQn)
+        }
+
+    fun resolveSettingMaxQnOverride(key: String?, halfQn: Int, fullQn: Int): Int = when (key) {
+        MAX_QN_FULL_KEY -> if (fullQn > QUALITY_FOLLOW_FULLSCREEN) fullQn else QUALITY_DEFAULT
+        MAX_QN_SMALL_KEY -> resolveEffectiveHalfQn(halfQn, fullQn)
+        else -> QUALITY_DEFAULT
+    }
+
     fun overrideRanges(halfFlow: Any, autoFlow: Any, fullScreen: Boolean, halfQn: Int, fullQn: Int): Int {
-        val target = if (fullScreen) fullQn else halfQn
-        if (target <= 0) return 0
+        val target = resolveTargetQn(fullScreen, halfQn, fullQn)
+        if (target <= QUALITY_FOLLOW_FULLSCREEN) return 0
         val flows = if (fullScreen || halfFlow === autoFlow) listOf(autoFlow) else listOf(halfFlow, autoFlow)
         val updates = flows.map { flow ->
             val getter = flow.javaClass.getMethod("getValue").apply { isAccessible = true }
@@ -52,7 +74,7 @@ internal object QualityRangePolicy {
      * 在範圍更新後，把服務內所有存放 ClosedRange 的 MutableState 改寫為固定畫質。
      */
     fun overrideStrategyStates(service: Any, qn: Int): Int {
-        if (qn <= 0) return 0
+        if (qn <= QUALITY_FOLLOW_FULLSCREEN) return 0
         var updated = 0
         var type: Class<*>? = service.javaClass
         while (type != null && type != Any::class.java) {
@@ -73,6 +95,9 @@ internal object QualityRangePolicy {
         return updated
     }
 
+    const val AUTO_SWITCH_PREF_KEY = "pref_player_mediaSource_quality_auto_switch"
+    const val MAX_QN_FULL_KEY = "bp.video.default_quality_max_qn"
+    const val MAX_QN_SMALL_KEY = "bp.video.default_quality_max_qn_small"
     private const val MUTABLE_STATE = "androidx.compose.runtime.MutableState"
     private val CLOSED_RANGE = kotlin.ranges.ClosedRange::class.java
 

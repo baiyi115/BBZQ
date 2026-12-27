@@ -517,6 +517,14 @@
     <string name="symbol_cache_refresh_no_status">暂无扫描结果。请先启动哔哩哔哩，或点击此项重新扫描。</string>
     <string name="symbol_cache_refresh_no_report">暂无混淆扫描报告。</string>
     <string name="symbol_cache_refresh_summary_with_time">%1$s\n更新时间：%2$s</string>
+    <string name="hook_health_title">Hook 健康度检测</string>
+    <string name="hook_health_dialog_title">Hook 健康度检测</string>
+    <string name="hook_health_no_stats">当前进程暂无 Hook 统计，请在哔哩哔哩内打开设置查看。</string>
+    <string name="hook_health_summary">已生效 %1$d · 待触发 %2$d · 异常 %3$d · 跳过 %4$d</string>
+    <string name="hook_health_filter_issues">只看异常</string>
+    <string name="hook_health_filter_all">显示全部</string>
+    <string name="hook_health_copy_report">复制报告</string>
+    <string name="hook_health_report_copied">已复制 Hook 健康度报告</string>
     <string name="symbol_cache_refresh_dialog_title">混淆扫描缓存</string>
     <string name="symbol_cache_refresh_dialog_message">当前扫描结果：\n%1$s\n\n</string>
     <string name="symbol_cache_refresh_confirm">清除并重扫</string>
@@ -632,6 +640,10 @@
     <string name="playback_transparent_status_bar_summary">视频详情页延伸到状态栏并将其设为透明；部分系统仍会显示状态栏图标。</string>
     <string name="playback_portrait_control_title">隐藏播放器竖屏按钮</string>
     <string name="playback_portrait_control_summary">隐藏播放器控制层中的「竖屏」切换按钮。</string>
+    <string name="playback_default_speed_title">默认播放倍速</string>
+    <string name="playback_default_speed_summary">打开视频时自动应用下方设定的倍速；进入后仍可手动调整，且不影响长按倍速。</string>
+    <string name="playback_default_speed_value_title">默认倍速数值</string>
+    <string name="playback_default_speed_value_summary">当前：%1$.1f 倍</string>
     <string name="playback_triple_speed_title">解锁播放器 3 倍速</string>
     <string name="playback_triple_speed_summary">3 倍速由服务端灰度控制，开启后强制进入实验组：倍速菜单新增 3.0x，并取消 50 帧限制。</string>
     <string name="playback_long_press_speed_lock_title">长按倍速锁定</string>

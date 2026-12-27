@@ -124,6 +124,15 @@ internal fun SettingsContentFactory.playbackPlayerRows(): List<View> = listOf(
 
 internal fun SettingsContentFactory.playbackSpeedRows(): List<View> = listOf(
     createSwitchRow(
+        context.getString(R.string.playback_default_speed_title),
+        context.getString(R.string.playback_default_speed_summary),
+        ModuleSettings.KEY_PLAYER_DEFAULT_SPEED_ENABLED,
+        false,
+    ) {
+        defaultPlaybackSpeedSwitch = it
+    },
+    createDefaultPlaybackSpeedRow(),
+    createSwitchRow(
         context.getString(R.string.playback_triple_speed_title),
         context.getString(R.string.playback_triple_speed_summary),
         ModuleSettings.KEY_PLAYER_TRIPLE_SPEED_ENABLED,
@@ -970,6 +979,58 @@ private fun SettingsContentFactory.createCustomLongPressSpeedRow(): View {
 
 internal fun SettingsContentFactory.customLongPressSpeedSummary(tenths: Int): String =
     context.getString(R.string.playback_custom_long_press_speed_value_summary, tenths / 10f)
+
+private fun SettingsContentFactory.createDefaultPlaybackSpeedRow(): View {
+    defaultPlaybackSpeedSummary = TextView(context).apply {
+        textSize = 12f
+        setTextColor(summaryTextColor)
+    }
+    defaultPlaybackSpeedSeekBar = SeekBar(context).apply {
+        max = ModuleSettings.MAX_DEFAULT_PLAYBACK_SPEED_TENTHS - ModuleSettings.MIN_DEFAULT_PLAYBACK_SPEED_TENTHS
+        progress = ModuleSettings.getPlayerDefaultSpeedTenths(prefs) - ModuleSettings.MIN_DEFAULT_PLAYBACK_SPEED_TENTHS
+        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val tenths = progress + ModuleSettings.MIN_DEFAULT_PLAYBACK_SPEED_TENTHS
+                if (!refreshing) {
+                    defaultPlaybackSpeedSummary.text = defaultPlaybackSpeedSummary(tenths)
+                }
+                if (fromUser) {
+                    prefs.edit()
+                        .putInt(ModuleSettings.KEY_PLAYER_DEFAULT_SPEED_VALUE, tenths)
+                        .apply()
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+        })
+    }
+    return LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        addView(TextView(context).apply {
+            text = context.getString(R.string.playback_default_speed_value_title)
+            textSize = 15f
+            setTextColor(titleTextColor)
+        })
+        addView(defaultPlaybackSpeedSummary.apply {
+            setPadding(0, dp(4), 0, dp(8))
+        })
+        addView(defaultPlaybackSpeedSeekBar)
+        registerSearchTarget(
+            this,
+            context.getString(R.string.playback_default_speed_value_title),
+            context.getString(R.string.playback_default_speed_value_title),
+            ModuleSettings.KEY_PLAYER_DEFAULT_SPEED_VALUE,
+        )
+    }.also {
+        defaultPlaybackSpeedRow = it
+    }
+}
+
+internal fun SettingsContentFactory.defaultPlaybackSpeedSummary(tenths: Int): String =
+    context.getString(R.string.playback_default_speed_value_summary, tenths / 10f)
 
 private fun SettingsContentFactory.createSponsorBlockCategoryGroup(): View {
     return LinearLayout(context).apply {

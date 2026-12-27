@@ -49,6 +49,7 @@ import io.github.bbzq.feats.hook.player.AiDeclaredVideoHook
 import io.github.bbzq.feats.hook.player.AllowMiniPlayHook
 import io.github.bbzq.feats.hook.player.AutoLikeHook
 import io.github.bbzq.feats.hook.player.BackgroundPlayHook
+import io.github.bbzq.feats.hook.player.DefaultPlaybackSpeedHook
 import io.github.bbzq.feats.hook.player.LongPressSpeedLockHook
 import io.github.bbzq.feats.hook.player.MediaSessionFixHook
 import io.github.bbzq.feats.hook.player.PlayArcConfHook
@@ -93,8 +94,6 @@ import io.github.bbzq.feats.symbol.BiliSymbolResolver
 import io.github.bbzq.prefs.ModuleSettingsBridge
 import io.github.bbzq.ui.LocaleHelper
 import io.github.libxposed.api.XposedInterface
-import java.lang.reflect.Executable
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 object RoamingRuntime {
@@ -170,7 +169,10 @@ object RoamingRuntime {
             env.log("BBZQ runtime: account gate allowed, retrying deferred hooks")
             activeHooks.forEach { hook ->
                 runCatching { hook.startOnce() }
-                    .onFailure { env.log("Deferred hook failed: ${hook.javaClass.simpleName}", it) }
+                    .onFailure {
+                        HookHealthTracker.recordStartFailure(hook.javaClass.simpleName, it)
+                        env.log("Deferred hook failed: ${hook.javaClass.simpleName}", it)
+                    }
             }
             if (processScope == ProcessScope.WEB) {
                 val webThemeHook = CustomThemeHook(env)
@@ -256,6 +258,7 @@ object RoamingRuntime {
                 ::VideoDetailRelateFilterHook,
                 ::VideoMentionHook,
                 ::PlayerUiHook,
+                ::DefaultPlaybackSpeedHook,
                 ::TripleSpeedHook,
                 ::LongPressSpeedLockHook,
                 ::TryFreeQualityHook,
@@ -303,8 +306,11 @@ object RoamingRuntime {
 
         activeHooks = hooks.map { it(env) }
         activeHooks.forEach { hook ->
-            runCatching { hook.install() }
-                .onFailure { env.log("Hook failed: ${hook.javaClass.simpleName}", it) }
+            runCatching { hook.startOnce() }
+                .onFailure {
+                    HookHealthTracker.recordStartFailure(hook.javaClass.simpleName, it)
+                    env.log("Hook failed: ${hook.javaClass.simpleName}", it)
+                }
         }
 
         BiliSymbolResolver.onSymbolsUpdated = { updatedSymbols ->
@@ -384,14 +390,6 @@ class RoamingEnv(
 ) {
     internal val hookRegistrations = HookRegistrationRegistry()
 
-    private data class InstalledHookKey(
-        val stage: HookStage,
-        val executable: Executable,
-        val callbackIdentity: Int,
-    )
-
-    private val installedHooks = ConcurrentHashMap.newKeySet<InstalledHookKey>()
-
     @Volatile
     var symbols: BiliHookSymbols? = null
         internal set
@@ -433,13 +431,6 @@ class RoamingEnv(
             cachedLocalizedModuleContext = cacheKey to wrapped
             return wrapped
         }
-
-    internal fun markHookInstalled(stage: HookStage, executable: Executable, callback: Any): Boolean =
-        installedHooks.add(InstalledHookKey(stage, executable, System.identityHashCode(callback)))
-
-    internal fun unmarkHookInstalled(stage: HookStage, executable: Executable, callback: Any) {
-        installedHooks.remove(InstalledHookKey(stage, executable, System.identityHashCode(callback)))
-    }
 
     fun log(message: String, throwable: Throwable? = null) {
         logger(message, throwable)
@@ -493,7 +484,16 @@ abstract class BaseRoamingHook(
     @Volatile
     var isInstalled: Boolean = false
 
-    internal fun install() = env.hookRegistrations.withOwner(javaClass) { startHook() }
+    internal fun install() {
+        val tag = javaClass.simpleName
+        HookHealthTracker.withTag(tag) {
+            try {
+                env.hookRegistrations.withOwner(javaClass) { startHook() }
+            } finally {
+                HookHealthTracker.recordInstalledFlag(tag, isInstalled)
+            }
+        }
+    }
 
     internal fun startOnce() {
         if (startedWhileAllowed.get()) return
@@ -503,7 +503,14 @@ abstract class BaseRoamingHook(
             if (!startedWhileAllowed.compareAndSet(false, true)) return
             started.set(true)
         }
-        startHook()
+        val tag = javaClass.simpleName
+        HookHealthTracker.withTag(tag) {
+            try {
+                env.hookRegistrations.withOwner(javaClass) { startHook() }
+            } finally {
+                HookHealthTracker.recordInstalledFlag(tag, isInstalled)
+            }
+        }
     }
 
     abstract fun startHook()
